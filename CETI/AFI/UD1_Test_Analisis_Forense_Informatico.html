@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UD1 - Test Análisis Forense Informático (CETI)</title>
+<style>
+  :root {
+    --blue-900: #0f294d;
+    --blue-800: #163a6b;
+    --blue-700: #1e4e8c;
+    --blue-600: #2563eb;
+    --blue-100: #dbeafe;
+    --blue-50: #eff6ff;
+    --slate-900: #0f172a;
+    --slate-700: #334155;
+    --slate-500: #64748b;
+    --slate-300: #cbd5e1;
+    --slate-200: #e2e8f0;
+    --slate-100: #f1f5f9;
+    --slate-50: #f8fafc;
+    --green-700: #15803d;
+    --green-600: #16a34a;
+    --green-100: #dcfce7;
+    --green-50: #f0fdf4;
+    --red-700: #b91c1c;
+    --red-600: #dc2626;
+    --red-100: #fee2e2;
+    --red-50: #fef2f2;
+    --amber-700: #b45309;
+    --amber-100: #fef3c7;
+    --radius: 12px;
+    --shadow: 0 4px 16px rgba(15, 41, 77, 0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+    background: var(--slate-100);
+    color: var(--slate-900);
+    line-height: 1.55;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Corporate Blue Header */
+  header {
+    background: linear-gradient(135deg, var(--blue-900) 0%, var(--blue-700) 100%);
+    color: #fff;
+    padding: 1.4rem 1.25rem;
+    box-shadow: 0 4px 14px rgba(15, 41, 77, 0.22);
+  }
+  .header-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+  }
+  .header-kicker {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #bfdbfe;
+    font-weight: 700;
+    margin-bottom: 0.2rem;
+  }
+  .header-title {
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  .header-sub {
+    font-size: 0.92rem;
+    color: #e0f2fe;
+    margin-top: 0.25rem;
+  }
+  .header-meta {
+    text-align: right;
+    font-size: 0.85rem;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 0.55rem 0.9rem;
+    border-radius: 10px;
+    backdrop-filter: blur(4px);
+  }
+  .header-meta strong { display: block; font-size: 0.92rem; color: #fff; }
+  .header-meta span { color: #dbeafe; }
+
+  main {
+    max-width: 980px;
+    width: 100%;
+    margin: 1.25rem auto 2.5rem;
+    padding: 0 1rem;
+    flex: 1;
+  }
+
+  /* Control Panel */
+  .panel {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--slate-200);
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1.1rem;
+  }
+  .modes-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.9rem;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.55rem 0.95rem;
+    border-radius: 8px;
+    border: 1px solid var(--slate-300);
+    background: #fff;
+    color: var(--slate-900);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+  }
+  .btn:hover:not(:disabled) {
+    border-color: var(--blue-600);
+    color: var(--blue-700);
+    background: var(--blue-50);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--blue-700);
+    border-color: var(--blue-700);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--blue-800);
+    border-color: var(--blue-800);
+    color: #fff;
+  }
+  .btn-accent {
+    background: var(--blue-600);
+    border-color: var(--blue-600);
+    color: #fff;
+  }
+  .btn-accent:hover:not(:disabled) {
+    background: var(--blue-700);
+    border-color: var(--blue-700);
+    color: #fff;
+  }
+  .btn-danger {
+    background: var(--red-50);
+    border-color: #fca5a5;
+    color: var(--red-700);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: var(--red-100);
+    border-color: var(--red-600);
+    color: var(--red-700);
+  }
+  .btn-active {
+    box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--blue-600);
+  }
+  .pill-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: rgba(255,255,255,0.22);
+  }
+  .btn-danger .pill-count {
+    background: var(--red-600);
+    color: #fff;
+  }
+
+  .shuffle-label {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.87rem;
+    font-weight: 600;
+    color: var(--slate-700);
+    cursor: pointer;
+    padding: 0.4rem 0.7rem;
+    border-radius: 8px;
+    background: var(--slate-50);
+    border: 1px solid var(--slate-200);
+  }
+  .shuffle-label input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--blue-700);
+    cursor: pointer;
+  }
+
+  /* Section Badges */
+  .sections-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--slate-500);
+    margin-bottom: 0.45rem;
+  }
+  .section-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .sec-badge {
+    border: 1px solid var(--slate-200);
+    background: var(--slate-50);
+    color: var(--slate-700);
+    padding: 0.36rem 0.72rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .sec-badge:hover {
+    border-color: var(--blue-600);
+    background: var(--blue-50);
+    color: var(--blue-800);
+  }
+  .sec-badge.active {
+    background: var(--blue-700);
+    border-color: var(--blue-700);
+    color: #fff;
+  }
+
+  /* Status & Progress Bar */
+  .status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin-bottom: 0.65rem;
+    font-size: 0.88rem;
+  }
+  .mode-indicator {
+    font-weight: 700;
+    color: var(--blue-800);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .counters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .stat-chip {
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.82rem;
+    background: var(--slate-100);
+    color: var(--slate-700);
+  }
+  .stat-chip.ok { background: var(--green-100); color: var(--green-700); }
+  .stat-chip.ko { background: var(--red-100); color: var(--red-700); }
+  .stat-chip.timer { background: var(--blue-100); color: var(--blue-800); font-variant-numeric: tabular-nums; }
+
+  .progress-track {
+    width: 100%;
+    height: 9px;
+    background: var(--slate-200);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue-600), var(--blue-800));
+    width: 0%;
+    transition: width 0.25s ease;
+    border-radius: 999px;
+  }
+
+  /* Question Card */
+  .q-card {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--slate-200);
+    padding: 1.5rem 1.5rem 1.25rem;
+  }
+  .q-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+  }
+  .q-section-tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--blue-700);
+    background: var(--blue-50);
+    border: 1px solid var(--blue-100);
+    padding: 0.25rem 0.65rem;
+    border-radius: 6px;
+  }
+  .q-num {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--slate-500);
+  }
+  .q-text {
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--slate-900);
+    margin-bottom: 1.15rem;
+    line-height: 1.45;
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    padding: 0.85rem 1rem;
+    border-radius: 10px;
+    border: 2px solid var(--slate-200);
+    background: #fff;
+    color: var(--slate-900);
+    font-size: 0.96rem;
+    line-height: 1.45;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--blue-600);
+    background: var(--blue-50);
+  }
+  .opt-btn:disabled {
+    cursor: default;
+  }
+  .opt-letter {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: var(--slate-100);
+    color: var(--slate-700);
+    font-weight: 800;
+    font-size: 0.86rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+  .opt-btn.correct {
+    border-color: var(--green-600);
+    background: var(--green-50);
+    color: var(--slate-900);
+  }
+  .opt-btn.correct .opt-letter {
+    background: var(--green-600);
+    color: #fff;
+  }
+  .opt-btn.wrong {
+    border-color: var(--red-600);
+    background: var(--red-50);
+    color: var(--slate-900);
+  }
+  .opt-btn.wrong .opt-letter {
+    background: var(--red-600);
+    color: #fff;
+  }
+
+  .feedback-box {
+    margin-top: 1rem;
+    padding: 0.9rem 1.05rem;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    display: none;
+    border-left: 4px solid var(--blue-600);
+    background: var(--blue-50);
+    color: var(--slate-900);
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.ok {
+    border-left-color: var(--green-600);
+    background: var(--green-50);
+  }
+  .feedback-box.ko {
+    border-left-color: var(--red-600);
+    background: var(--red-50);
+  }
+  .feedback-title {
+    font-weight: 800;
+    margin-bottom: 0.25rem;
+    display: block;
+  }
+  .feedback-box.ok .feedback-title { color: var(--green-700); }
+  .feedback-box.ko .feedback-title { color: var(--red-700); }
+
+  /* Navigation Bar */
+  .nav-row {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--slate-200);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+  }
+  .nav-group {
+    display: flex;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+  }
+  .kbd-hint {
+    font-size: 0.78rem;
+    color: var(--slate-500);
+    text-align: center;
+    margin-top: 0.85rem;
+  }
+  kbd {
+    background: var(--slate-100);
+    border: 1px solid var(--slate-300);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 0.75rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    color: var(--slate-700);
+  }
+
+  /* Results Screen */
+  .results-card {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--slate-200);
+    padding: 1.75rem 1.5rem;
+    display: none;
+  }
+  .results-card.show { display: block; }
+  .results-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--slate-200);
+    margin-bottom: 1.35rem;
+  }
+  .grade-box {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .grade-circle {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    border: 5px solid var(--blue-700);
+    background: var(--blue-50);
+    color: var(--blue-900);
+  }
+  .grade-circle.pass { border-color: var(--green-600); background: var(--green-50); color: var(--green-700); }
+  .grade-circle.fail { border-color: var(--red-600); background: var(--red-50); color: var(--red-700); }
+  .grade-val { font-size: 1.55rem; line-height: 1.1; }
+  .grade-max { font-size: 0.75rem; font-weight: 700; opacity: 0.8; }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 0.7rem;
+    margin-bottom: 1.5rem;
+  }
+  .summary-item {
+    background: var(--slate-50);
+    border: 1px solid var(--slate-200);
+    border-radius: 10px;
+    padding: 0.8rem 0.9rem;
+    text-align: center;
+  }
+  .summary-item .val { font-size: 1.35rem; font-weight: 800; color: var(--slate-900); }
+  .summary-item .lbl { font-size: 0.78rem; color: var(--slate-500); font-weight: 600; margin-top: 0.15rem; }
+  .summary-item.ok .val { color: var(--green-700); }
+  .summary-item.ko .val { color: var(--red-700); }
+  .summary-item.blank .val { color: var(--amber-700); }
+
+  .chart-title {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--blue-900);
+    margin-bottom: 0.9rem;
+  }
+  .bar-row {
+    margin-bottom: 0.85rem;
+  }
+  .bar-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--slate-700);
+    margin-bottom: 0.3rem;
+    gap: 0.5rem;
+  }
+  .bar-track {
+    width: 100%;
+    height: 13px;
+    background: var(--slate-200);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.45s ease;
+  }
+  .bar-fill.high { background: var(--green-600); }
+  .bar-fill.mid { background: #f59e0b; }
+  .bar-fill.low { background: var(--red-600); }
+
+  .results-actions {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--slate-700);
+  }
+  .empty-state h3 { color: var(--green-700); margin-bottom: 0.4rem; }
+
+  footer {
+    text-align: center;
+    padding: 1rem;
+    font-size: 0.8rem;
+    color: var(--slate-500);
+  }
+
+  @media (max-width: 640px) {
+    .header-meta { text-align: left; width: 100%; }
+    .shuffle-label { margin-left: 0; }
+    .q-card { padding: 1.15rem 1rem; }
+    .q-text { font-size: 1.02rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="header-kicker">Curso de Especialización en Ciberseguridad (CETI)</div>
+      <div class="header-title">Análisis forense informático</div>
+      <div class="header-sub">UD1 - Aplicación de metodologías de análisis forenses</div>
+    </div>
+    <div class="header-meta">
+      <strong>Profesor: Fernando Sevil</strong>
+      <span>Curso 2026-2027 · Banco de 100 preguntas</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Mode & Section Selector -->
+  <section class="panel" aria-label="Modos de práctica">
+    <div class="modes-row">
+      <button id="btnModeFull" class="btn btn-primary" type="button">
+        Test Completo <span class="pill-count">100</span>
+      </button>
+      <button id="btnModeExam" class="btn btn-accent" type="button">
+        Simulacro Examen <span class="pill-count">20</span>
+      </button>
+      <button id="btnModeFails" class="btn btn-danger" type="button">
+        Repasar Fallos <span id="failsCountPill" class="pill-count">0</span>
+      </button>
+      <label class="shuffle-label" title="Mezclar el orden de las preguntas al iniciar cualquier modo">
+        <input type="checkbox" id="chkShuffle">
+        Orden aleatorio
+      </label>
+    </div>
+    <div class="sections-label">Estudio por apartado:</div>
+    <div id="sectionBadges" class="section-badges"></div>
+  </section>
+
+  <!-- Live Status & Progress -->
+  <section id="statusPanel" class="panel" aria-label="Progreso del test">
+    <div class="status-bar">
+      <div id="modeTitle" class="mode-indicator">Test Completo (100 preguntas)</div>
+      <div class="counters">
+        <span id="chipProgress" class="stat-chip">1 / 100</span>
+        <span id="chipOk" class="stat-chip ok">Aciertos: 0</span>
+        <span id="chipKo" class="stat-chip ko">Fallos: 0</span>
+        <span id="chipTimer" class="stat-chip timer" style="display:none;">⏱ 00:00</span>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+  </section>
+
+  <!-- Question Area -->
+  <section id="quizCard" class="q-card" aria-live="polite">
+    <div class="q-meta">
+      <span id="qSectionTag" class="q-section-tag"></span>
+      <span id="qNumTag" class="q-num"></span>
+    </div>
+    <h2 id="qText" class="q-text"></h2>
+    <div id="optionsList" class="options-list"></div>
+    <div id="feedbackBox" class="feedback-box">
+      <span id="feedbackTitle" class="feedback-title"></span>
+      <span id="feedbackText"></span>
+    </div>
+
+    <div class="nav-row">
+      <div class="nav-group">
+        <button id="btnPrev" class="btn" type="button">← Anterior</button>
+        <button id="btnNext" class="btn btn-primary" type="button">Siguiente →</button>
+      </div>
+      <button id="btnFinish" class="btn" type="button">Finalizar y ver resultados</button>
+    </div>
+    <div class="kbd-hint">
+      Atajos: <kbd>A</kbd>-<kbd>D</kbd> o <kbd>1</kbd>-<kbd>4</kbd> para responder · <kbd>←</kbd> / <kbd>→</kbd> / <kbd>Enter</kbd> para navegar libremente
+    </div>
+  </section>
+
+  <!-- Empty State (no fails) -->
+  <section id="emptyStateCard" class="q-card" style="display:none;"><div class="empty-state"><h3>¡Sin fallos pendientes!</h3><p>No tienes preguntas falladas para repasar ahora mismo.</p></div></section>
+
+  <!-- Final Results Screen -->
+  <section id="resultsCard" class="results-card">
+    <div class="results-top">
+      <div class="grade-box">
+        <div id="gradeCircle" class="grade-circle">
+          <span id="gradeVal" class="grade-val">0.00</span>
+          <span class="grade-max">sobre 10</span>
+        </div>
+        <div>
+          <h2 id="resultsHeading" style="font-size:1.3rem;color:var(--blue-900);">Resultados del test</h2>
+          <p id="resultsSub" style="font-size:0.9rem;color:var(--slate-500);margin-top:0.2rem;"></p>
+        </div>
+      </div>
+      <div id="resultsTimeBadge" class="stat-chip timer" style="font-size:0.92rem;padding:0.4rem 0.85rem;"></div>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-item ok">
+        <div id="resOk" class="val">0</div>
+        <div class="lbl">Aciertos</div>
+      </div>
+      <div class="summary-item ko">
+        <div id="resKo" class="val">0</div>
+        <div class="lbl">Fallos</div>
+      </div>
+      <div class="summary-item blank">
+        <div id="resBlank" class="val">0</div>
+        <div class="lbl">Sin responder</div>
+      </div>
+      <div class="summary-item">
+        <div id="resTotal" class="val">0</div>
+        <div class="lbl">Total preguntas</div>
+      </div>
+    </div>
+
+    <div class="chart-title">Desglose de acierto por apartado</div>
+    <div id="sectionChart"></div>
+
+    <div class="results-actions">
+      <button id="btnResFails" class="btn btn-danger" type="button">Repasar Fallos</button>
+      <button id="btnResRetry" class="btn btn-primary" type="button">Repetir este modo</button>
+      <button id="btnResFull" class="btn" type="button">Ir al Test Completo (100)</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  CETI · Análisis Forense Informático · UD1 · Material interactivo de práctica
+</footer>
+
+<script>
+(function() {
+  const BANK = [{"id": 1, "section": "1.1. Identificación de los dispositivos a analizar", "q": "¿Cuál es la prioridad principal en una investigación corporativa de respuesta a incidentes (DFIR) frente a una investigación criminal?", "opts": ["La incautación física de toda la infraestructura para entregarla al juzgado de guardia", "La preservación exclusiva de metadatos bancarios para imputar delitos de carácter penal", "La contención de la amenaza, la recuperación del negocio y el análisis de la brecha", "La obtención inmediata de un mandato judicial antes de aislar cualquier equipo afectado"], "ans": 2, "fb": "En investigaciones corporativas (DFIR) se prioriza contener la amenaza, recuperar el negocio y analizar la brecha, mientras que en las criminales prima el estricto cumplimiento procesal bajo mandato judicial."}, {"id": 2, "section": "1.1. Identificación de los dispositivos a analizar", "q": "¿Qué consecuencia principal puede tener cualquier desviación en la cadena de custodia durante una investigación criminal?", "opts": ["La conversión inmediata del proceso penal en una auditoría interna corporativa", "La impugnación de la prueba en los tribunales, invalidando el trabajo forense", "La pérdida automática de los permisos de lectura sobre el sistema de archivos", "La reducción temporal de la velocidad de clonación en los soportes magnéticos"], "ans": 1, "fb": "En investigaciones criminales, el aseguramiento debe cumplir estrictas normativas procesales; cualquier desviación puede provocar la impugnación judicial de la prueba."}, {"id": 3, "section": "1.1. Identificación de los dispositivos a analizar", "q": "¿Qué organizaciones o normas rigen los principios internacionales que garantizan que la interacción con evidencias digitales sea auditable y reproducible?", "opts": ["El consorcio W3C y la especificación técnica RFC 1918", "El protocolo IEEE 802.11 y el estándar corporativo ITIL v4", "El grupo SWGDE y la norma internacional ISO/IEC 27037", "La alianza OWASP Top 10 y el marco de red ISO/IEC 12207"], "ans": 2, "fb": "El tratamiento de la evidencia digital se rige por principios del Scientific Working Group on Digital Evidence (SWGDE) y la norma ISO/IEC 27037."}, {"id": 4, "section": "1.1. Identificación de los dispositivos a analizar", "q": "¿Qué diferencia fundamental existe entre los registros generados por un ordenador y los registros almacenados por un ordenador?", "opts": ["Los generados solo existen en entornos Linux y los almacenados son exclusivos de Windows", "Los generados residen siempre en discos ópticos y los almacenados únicamente en memoria RAM", "Los generados requieren firma electrónica avanzada y los almacenados carecen de metadatos", "Los generados los crea el sistema de forma autónoma y los almacenados el usuario conscientemente"], "ans": 3, "fb": "Los registros generados los crea el SO, las aplicaciones o el hardware sin intervención humana directa (logs, timestamps), mientras que los almacenados los crea o guarda conscientemente el usuario."}, {"id": 5, "section": "1.1. Identificación de los dispositivos a analizar", "q": "¿Cuál de los siguientes ejemplos corresponde a un registro generado por un ordenador y resulta clave para construir líneas temporales?", "opts": ["Los logs de eventos de Windows, los metadatos y los registros de firewalls", "Los correos electrónicos redactados, las fotografías personales y las hojas de cálculo", "Las presentaciones comerciales guardadas en el escritorio por el personal interno", "Las bases de datos editadas manualmente y los documentos ofimáticos del usuario"], "ans": 0, "fb": "Los logs de eventos, metadatos, timestamps y registros de firewalls son creados de forma autónoma por el sistema y resultan cruciales para establecer líneas temporales."}, {"id": 6, "section": "1.1. Identificación de los dispositivos a analizar", "q": "¿Qué función cumple el aislamiento electromagnético mediante jaulas de Faraday o salas apantalladas en el laboratorio forense?", "opts": ["Acelerar el cálculo criptográfico de los algoritmos de verificación en equipos portátiles", "Incrementar la potencia de la señal inalámbrica durante la extracción lógica de móviles", "Eliminar la electricidad estática de los discos mecánicos antes de conectar su interfaz", "Impedir conexiones externas para prevenir el borrado remoto, la alteración o el rastreo"], "ans": 3, "fb": "Las jaulas de Faraday bloquean redes 4G/5G, Wi-Fi y Bluetooth para evitar el borrado remoto (remote wipe), la alteración de evidencias o el rastreo de ubicación."}, {"id": 7, "section": "1.1. Identificación de los dispositivos a analizar", "q": "¿Bajo qué normativas deben estandarizarse los procedimientos de un laboratorio forense desde la recepción hasta la destrucción segura?", "opts": ["La RFC 2822 sobre mensajería electrónica y la ISO/IEC 20000 de soporte técnico", "La ISO/IEC 9001 sobre manufactura industrial y la ISO/IEC 14001 de gestión ambiental", "La ISO/IEC 17025 sobre competencia de laboratorios y la ISO/IEC 27001 de seguridad", "La ISO/IEC 31000 sobre riesgos financieros y la norma IEEE 802.3 de cableado"], "ans": 2, "fb": "Los procedimientos del laboratorio forense se estandarizan bajo la ISO/IEC 17025 (competencia de laboratorios de ensayo) y la ISO/IEC 27001 (Gestión de Seguridad de la Información)."}, {"id": 8, "section": "1.1. Identificación de los dispositivos a analizar", "q": "¿Qué característica física de los discos duros tradicionales (HDD) obliga a extremar el cuidado durante su transporte al laboratorio?", "opts": ["Su memoria NAND interna ejecuta rutinas de borrado automático al desconectar el cable SATA", "Su naturaleza mecánica con platos magnéticos los hace vulnerables a impactos y campos magnéticos", "Su arquitectura sólida carece de interfaz estándar compatible con bloqueadores de escritura", "Su controlador integrado cifra los sectores en cuanto detecta un cambio de temperatura ambiente"], "ans": 1, "fb": "Los HDD almacenan datos magnéticamente en platos giratorios; su naturaleza mecánica los vuelve vulnerables a golpes o campos magnéticos durante el traslado."}, {"id": 9, "section": "1.1. Identificación de los dispositivos a analizar", "q": "¿Qué implicación forense crítica provocan el comando TRIM, Garbage Collection y Wear Leveling en los discos de estado sólido (SSD)?", "opts": ["Los borrados desaparecen en minutos y el hash puede cambiar al darle energía", "Los archivos eliminados quedan bloqueados permanentemente dentro de la tabla de particiones EFI", "El sistema operativo duplica automáticamente todos los bloques eliminados en la memoria caché", "El disco impide la lectura sector a sector a través de interfaces PCIe y adaptadores NVMe"], "ans": 0, "fb": "Estas rutinas autónomas del controlador eliminan bloques marcados como borrados, pudiendo hacer irrecuperables los archivos en minutos y alterar el valor hash al energizar el SSD."}, {"id": 10, "section": "1.1. Identificación de los dispositivos a analizar", "q": "¿Cómo debe actuar el analista forense al enfrentarse a un sistema de almacenamiento configurado en RAID 5?", "opts": ["Formatear el disco de paridad antes de clonar los sectores restantes con un bloqueador", "Conectar un solo disco a un equipo Windows para leer directamente su tabla de archivos", "Adquirir todos los discos de la matriz y reconstruir el volumen lógico en el laboratorio", "Extraer únicamente el primer disco físico porque contiene una copia completa de los datos"], "ans": 2, "fb": "Extraer un solo disco de un RAID 5 no proporciona datos legibles; es imprescindible adquirir todos los discos físicos y reconstruir la matriz lógica en el laboratorio."}, {"id": 11, "section": "1.1. Identificación de los dispositivos a analizar", "q": "¿Qué dificultad técnica adicional presentan habitualmente los sistemas NAS frente a un disco duro convencional?", "opts": ["Bloquean físicamente la extracción de sus unidades mediante soldadura directa a la placa", "Combinan sistemas operativos integrados Linux, matrices RAID y sistemas de ficheros propietarios", "Utilizan únicamente particiones FAT32 que impiden almacenar metadatos ni superbloques", "Almacenan toda su información exclusivamente en memoria volátil sin emplear discos físicos"], "ans": 1, "fb": "Los NAS suelen incluir sistemas operativos basados en Linux, múltiples discos en RAID y sistemas de ficheros propietarios, requiriendo software forense para interpretar superbloques."}, {"id": 12, "section": "1.1. Identificación de los dispositivos a analizar", "q": "¿Por qué en dispositivos móviles e IoT suele recurrirse a extracciones lógicas o herramientas como Cellebrite y MSAB?", "opts": ["Porque carecen de almacenamiento persistente y solo guardan datos en servidores externos", "Porque rara vez permiten extracción física directa (chip-off) y poseen cifrado nativo", "Porque sus sistemas operativos prohíben el uso de jaulas de Faraday durante el análisis", "Porque utilizan platos magnéticos miniaturizados incompatibles con cualquier bloqueador"], "ans": 1, "fb": "Los dispositivos móviles y el ecosistema IoT rara vez permiten extracción física directa (chip-off), por lo que requieren extracciones lógicas o herramientas como Cellebrite o MSAB."}, {"id": 13, "section": "1.1. Identificación de los dispositivos a analizar", "q": "¿Qué técnica muy usada por el malware permite ocultar datos detrás de un archivo legítimo en NTFS sin alterar su tamaño visible?", "opts": ["El uso de Alternate Data Streams (ADS) soportados por el sistema de ficheros", "La modificación directa del chip criptográfico TPM durante la fase de arranque", "La creación de instantáneas incrementales nativas dentro del volumen principal", "La desvinculación manual de inodos en las tablas de asignación de bloques"], "ans": 0, "fb": "NTFS soporta Alternate Data Streams (ADS), una característica que permite ocultar datos tras un fichero legítimo sin cambiar su tamaño visible."}, {"id": 14, "section": "1.1. Identificación de los dispositivos a analizar", "q": "¿Dónde se almacenan directamente los archivos muy pequeños dentro de un sistema de ficheros NTFS?", "opts": ["Dentro de la propia Master File Table (MFT) como archivos residentes", "En los bloques libres de la memoria caché del procesador principal", "En una partición oculta de formato exFAT reservada para el arranque", "En el superbloque de respaldo destinado a las copias incrementales"], "ans": 0, "fb": "En NTFS, los archivos muy pequeños se guardan directamente dentro de la Master File Table (MFT), recibiendo el nombre de archivos residentes."}, {"id": 15, "section": "1.1. Identificación de los dispositivos a analizar", "q": "¿Qué característica del sistema de ficheros APFS de macOS resulta vital para recuperar archivos eliminados viendo el estado pasado del disco?", "opts": ["La recuperación automática por cabeceras en el archivo de paginación", "Los flujos alternativos ocultos conocidos como Alternate Data Streams", "La tabla maestra de ficheros residentes denominada MFT", "Las copias de seguridad incrementales denominadas Snapshots"], "ans": 3, "fb": "APFS (que sustituye a HFS+) incorpora Snapshots o instantáneas incrementales que permiten montar el sistema de ficheros tal como estaba en el pasado."}, {"id": 16, "section": "1.1. Identificación de los dispositivos a analizar", "q": "¿Qué permite recuperar archivos borrados en sistemas de ficheros Linux como Ext4, XFS o Btrfs mediante técnicas de carving?", "opts": ["Que al desvincular el inodo los datos subyacentes persisten hasta ser sobrescritos", "Que el sistema operativo impide sobreescribir sectores durante treinta días seguidos", "Que el kernel guarda una copia cifrada de cada archivo borrado en la BIOS", "Que cada inodo almacena íntegro el contenido binario de archivos de gran tamaño"], "ans": 0, "fb": "En Linux, al borrar un archivo se suele desvincular el inodo, pero los datos siguen en disco hasta sobrescribirse, permitiendo recuperarlos con carving mediante firmas o magic numbers."}, {"id": 17, "section": "1.1. Identificación de los dispositivos a analizar", "q": "¿Por qué resulta fundamental verificar si un equipo identificado cuenta con un chip TPM (Trusted Platform Module)?", "opts": ["Porque borra automáticamente la partición EFI cada vez que se extrae la memoria RAM", "Porque impide que el bloqueador de escritura por hardware pueda leer sectores del disco", "Porque controla las rutinas de Garbage Collection y Wear Leveling en los discos magnéticos", "Porque guarda claves de cifrado como BitLocker ligadas a la placa base original"], "ans": 3, "fb": "El chip criptográfico TPM almacena claves de cifrado de discos (como BitLocker); extraer el disco para leerlo en otra máquina será inútil si la clave está ligada físicamente al TPM original."}, {"id": 18, "section": "1.2. Recolección de evidencias (trabajar un escenario)", "q": "¿En qué consiste el Triaje Forense al inicio de la recolección en incidentes a gran escala con múltiples servidores?", "opts": ["En el formateo controlado de los equipos secundarios para centrar recursos en el servidor web", "En la clonación obligatoria y simultánea de todos los terabytes antes de analizar ningún equipo", "En una evaluación rápida para priorizar evidencias según volatilidad, criticidad y relevancia", "En la redacción del informe pericial definitivo antes de acudir físicamente a la escena"], "ans": 2, "fb": "El Triaje Forense es la evaluación rápida inicial que permite priorizar qué evidencias recolectar basándose en el orden de volatilidad, la criticidad y la relevancia para el caso."}, {"id": 19, "section": "1.2. Recolección de evidencias (trabajar un escenario)", "q": "¿Qué acción debe realizar el perito con su Kit de Primera Respuesta antes de tocar un solo cable en la escena?", "opts": ["Fotografiar el estado de las pantallas, las conexiones de red y la ubicación de los equipos", "Instalar herramientas de clonado en el disco duro interno del equipo sospechoso", "Reiniciar los dispositivos inalámbricos para forzar la sincronización de sus relojes", "Desconectar inmediatamente la corriente eléctrica de todos los ordenadores de la sala"], "ans": 0, "fb": "Antes de tocar un solo cable, el protocolo del Kit de Primera Respuesta exige realizar el reportaje fotográfico de pantallas, conexiones de red y ubicación de equipos."}, {"id": 20, "section": "1.2. Recolección de evidencias (trabajar un escenario)", "q": "¿Cuál es el elemento más importante del Kit de Primera Respuesta para impedir modificaciones accidentales en un disco?", "opts": ["Los bloqueadores de escritura (Write Blockers), especialmente los de hardware", "Las tarjetas de red Gigabit de alta velocidad para transferir archivos en vivo", "Los discos de recuperación del fabricante para reinstalar el gestor de arranque", "Las utilidades de compresión estándar para empaquetar las carpetas del usuario"], "ans": 0, "fb": "Los bloqueadores de escritura (Write Blockers) son el elemento más importante del kit, ya que permiten leer la evidencia cortando cualquier instrucción de escritura."}, {"id": 21, "section": "1.2. Recolección de evidencias (trabajar un escenario)", "q": "¿Cómo puede implementarse un bloqueador de escritura por software en Windows y en Linux si no se dispone de bloqueador hardware?", "opts": ["Habilitando el cifrado BitLocker en Windows o borrando los inodos libres en Linux", "Desactivando el servicio W32Time en Windows o ejecutando el comando touch en Linux", "Modificando la clave WriteProtect en el registro de Windows o montando con ro en Linux", "Ejecutando el Visor de Eventos en Windows o reiniciando el demonio chrony en Linux"], "ans": 2, "fb": "Como alternativa lógica al bloqueador hardware, se modifica la clave WriteProtect en el registro de Windows o se montan los discos en Linux con el parámetro ro (Read Only)."}, {"id": 22, "section": "1.2. Recolección de evidencias (trabajar un escenario)", "q": "¿Qué distribuciones forenses y herramientas de adquisición suelen llevarse en los Live USBs esterilizados del perito?", "opts": ["Distribuciones comerciales de escritorio y clientes de correo electrónico cifrado", "Suites ofimáticas portables y controladores propietarios de tarjetas gráficas", "Distribuciones como CAINE o Tsurugi y software como FTK Imager, Guymager o dd", "Sistemas de monitorización SIEM completos junto con servidores web Apache y Nginx"], "ans": 2, "fb": "Los Live USBs esterilizados del kit incluyen distribuciones forenses como CAINE o Tsurugi y herramientas de adquisición como FTK Imager, Guymager o dd."}, {"id": 23, "section": "1.2. Recolección de evidencias (trabajar un escenario)", "q": "¿Qué dicta la normativa actual como RFC 3227 cuando el analista llega a la escena y encuentra el equipo encendido?", "opts": ["Que debe reiniciarse en modo seguro para desactivar el malware residente en RAM", "Que debe tirarse del cable eléctrico de inmediato antes de mirar la pantalla", "Que debe cerrarse la sesión del usuario para preservar el archivo de paginación", "Que no debe apagarse abruptamente sin antes asegurar la información volátil"], "ans": 3, "fb": "En adquisición en vivo (Live Forensics), el estándar RFC 3227 dicta no apagar abruptamente un equipo encendido sin asegurar primero la información volátil."}, {"id": 24, "section": "1.2. Recolección de evidencias (trabajar un escenario)", "q": "¿Qué tipo de artefactos críticos pueden residir en la memoria RAM durante una adquisición en vivo?", "opts": ["Contraseñas en claro, claves BitLocker, fileless malware y navegación privada", "Exclusivamente los archivos residentes de la MFT y las instantáneas antiguas de APFS", "Únicamente los sectores dañados del disco duro y las copias de seguridad de la BIOS", "Solamente los registros históricos de instalación almacenados en setupapi.dev.log"], "ans": 0, "fb": "En la RAM pueden hallarse contraseñas en texto claro, claves de descifrado de discos como BitLocker, malware operando en memoria (fileless) o historiales de navegación privada."}, {"id": 25, "section": "1.2. Recolección de evidencias (trabajar un escenario)", "q": "¿Cómo se extrae la memoria RAM en una adquisición en vivo para minimizar la alteración del sistema?", "opts": ["Copiando manualmente la carpeta del sistema operativo a una unidad de red compartida", "Con herramientas de línea de comandos como DumpIt o FTK Imager CLI desde un USB esterilizado", "Instalando una suite gráfica completa en la partición principal del sistema comprometido", "Ejecutando un análisis completo del antivirus local para que vuelque los procesos a disco"], "ans": 1, "fb": "La extracción en vivo se realiza con utilidades de línea de comandos como DumpIt o módulos de FTK Imager CLI ejecutadas desde el USB esterilizado del perito."}, {"id": 26, "section": "1.2. Recolección de evidencias (trabajar un escenario)", "q": "¿En qué consiste el problema de la 'Huella Forense' durante la adquisición en vivo y cómo se valida ante un juez?", "opts": ["El apagado eléctrico corrompe los inodos; debe repetirse la copia tres veces en distintos formatos", "El bloqueador hardware deja una marca térmica; debe fotografiarse antes de sellar la bolsa", "El cálculo del hash modifica la fecha de creación; debe revertirse usando comandos del sistema", "La herramienta sobrescribe RAM; debe documentarse para probar alteración mínima"], "ans": 3, "fb": "Cualquier programa ejecutado en un equipo vivo ocupa RAM y sobrescribe datos originales; el perito debe documentar la herramienta y su huella para demostrar que la alteración fue mínima y controlada."}, {"id": 27, "section": "1.2. Recolección de evidencias (trabajar un escenario)", "q": "¿Por qué en la transición a la adquisición en muerto (Dead Forensics) puede ser necesario apagar el equipo tirando del cable tras volcar la RAM?", "opts": ["Para garantizar que el sistema operativo actualice las fechas de último acceso", "Para evitar que se ejecuten scripts de apagado destructivos que eliminen evidencias", "Para forzar la creación automática de un archivo de imagen E01 en la partición EFI", "Para impedir que la fuente de alimentación calcule un nuevo hash del disco duro"], "ans": 1, "fb": "Una vez volcada la memoria RAM, se procede al apagado (tirando del cable si es necesario) para evitar que posibles scripts de apagado destruyan evidencias antes de clonar el disco."}, {"id": 28, "section": "1.2. Recolección de evidencias (trabajar un escenario)", "q": "¿Por qué la clonación de un SSD debe ser inmediata incluso cuando se conecta a través de un bloqueador de escritura por hardware?", "opts": ["Porque suministrar corriente eléctrica puede reactivar Garbage Collection y Wear Leveling internos", "Porque los chips NAND se borran automáticamente si permanecen más de una hora sin cifrar", "Porque el bloqueador de escritura pierde su capacidad de lectura tras diez minutos de uso", "Porque la interfaz NVMe desactiva la protección de escritura cuando se copia a formato RAW"], "ans": 0, "fb": "Aunque el bloqueador impida escribir al SO, el mero suministro eléctrico al SSD puede reactivar las rutinas autónomas de su controlador y destruir datos borrados en segundo plano."}, {"id": 29, "section": "1.2. Recolección de evidencias (trabajar un escenario)", "q": "¿Qué característica define al formato de imagen forense RAW (dd) frente al formato E01?", "opts": ["Solo funciona en sistemas operativos Windows y resulta incompatible con herramientas Linux", "Cifra automáticamente los bloques en disco e incrusta la firma y placa del perito responsable", "Copia exclusivamente los archivos visibles del usuario omitiendo el espacio no asignado", "Es una copia plana sector a sector universal, pero no comprime ni guarda metadatos del caso"], "ans": 3, "fb": "El formato RAW (dd) produce una copia plana sector a sector de carácter universal, pero carece de compresión y no almacena información del caso ni hashes incrustados."}, {"id": 30, "section": "1.2. Recolección de evidencias (trabajar un escenario)", "q": "¿Por qué el formato E01 (EnCase / Expert Witness Format) se considera autoverificable y el estándar actual de la industria?", "opts": ["Porque corrige automáticamente los desfases horarios de todos los registros contenidos en el disco", "Comprime en bloques, cifra el contenido e incrusta metadatos, perito y hashes", "Porque bloquea físicamente la escritura en el disco original sin necesitar hardware adicional", "Porque genera una imagen plana sin compresión que se abre directamente en cualquier navegador"], "ans": 1, "fb": "El formato E01 comprime la imagen en bloques, cifra su contenido e incrusta dentro del archivo los metadatos del caso, el nombre del perito y los valores Hash."}, {"id": 31, "section": "1.2. Recolección de evidencias (trabajar un escenario)", "q": "¿Cuál es la secuencia estándar de tres pasos para el aseguramiento criptográfico mediante algoritmos Hash durante una clonación?", "opts": ["Calcular hash de la RAM, apagar el equipo ordenadamente y copiar los archivos del usuario", "Calcular hash del original con bloqueador, clonar bit a bit y calcular hash de la imagen resultante", "Clonar el disco sin bloqueador, comprimir la imagen resultante y calcular el hash del original", "Formatear el disco destino, verificar la firma digital del perito y cifrar la imagen con MD5"], "ans": 1, "fb": "El procedimiento estándar exige calcular el hash del original a través del bloqueador, realizar la clonación bit a bit y calcular el hash de la imagen resultante para verificar su coincidencia."}, {"id": 32, "section": "1.2. Recolección de evidencias (trabajar un escenario)", "q": "¿Qué algoritmos Hash se emplean habitualmente en la práctica forense actual para demostrar la integridad de la prueba?", "opts": ["Claves asimétricas RSA almacenadas exclusivamente en el archivo de paginación del equipo", "Algoritmos de cifrado simétrico como AES-128 acompañados de compresión ZIP estándar", "Algoritmos robustos como SHA-256, a menudo acompañados de MD5 por retrocompatibilidad", "Funciones reversibles de codificación como Base64 junto con sumas de comprobación CRC16"], "ans": 2, "fb": "Se utilizan algoritmos unidireccionales robustos como SHA-256, frecuentemente acompañados de MD5 por retrocompatibilidad; la ausencia de hashes invalida sistemáticamente la prueba."}, {"id": 33, "section": "1.2. Recolección de evidencias (trabajar un escenario)", "q": "¿Qué finalidad legal cumple el documento de Cadena de Custodia en una investigación forense?", "opts": ["Sustituir la necesidad de calcular hashes criptográficos cuando se emplean cajas fuertes", "Registrar la historia ininterrumpida de la evidencia garantizando trazabilidad en cada traspaso", "Autorizar al analista a modificar los archivos originales para facilitar su lectura en juicio", "Describir únicamente las conclusiones técnicas del análisis sin detallar el origen físico"], "ans": 1, "fb": "La Cadena de Custodia registra la historia ininterrumpida de la evidencia y exige la firma del receptor en cada cambio de manos para demostrar que lo presentado en juicio coincide con lo incautado."}, {"id": 34, "section": "1.2. Recolección de evidencias (trabajar un escenario)", "q": "¿Qué conjunto de datos mínimos debe recoger la Cadena de Custodia para cumplir con estándares como ISO/IEC 27037?", "opts": ["Nombre del juez instructor, copia impresa de todos los logs y modelo del servidor SIEM", "Listado de contraseñas recuperadas, capturas de pantalla del malware y dirección IP del atacante", "Versión del antivirus instalado, historial de navegación del usuario y presupuesto del laboratorio", "Identificación física, método de preservación, timestamp/perito y trazabilidad"], "ans": 3, "fb": "Debe incluir identificación unívoca física (marca, modelo, capacidad, serie, MAC), método de preservación (bloqueador, hashes), timestamp y perito responsable, y trazabilidad física ininterrumpida."}, {"id": 35, "section": "1.3. Análisis de la línea de tiempo (TimeStamp)", "q": "¿Qué objetivo persigue la construcción de una línea temporal unificada (Timeline) a partir de los TimeStamps?", "opts": ["Sustituir el volcado de memoria RAM cuando el equipo fue encontrado ya apagado", "Sincronizar el reloj del servidor atacante con la hora local del laboratorio forense", "Reconstruir cronológicamente la narrativa del incidente desde la infección hasta la exfiltración", "Eliminar los metadatos duplicados del disco para reducir el tamaño de la imagen forense"], "ans": 2, "fb": "La Timeline correlaciona eventos para reconstruir la narrativa cronológica exacta: infección (T-0), ejecución (T+1), persistencia (T+2) y exfiltración (T+3)."}, {"id": 36, "section": "1.3. Análisis de la línea de tiempo (TimeStamp)", "q": "Dentro de los tiempos MAC(B) de un sistema de archivos, ¿qué registra exactamente la marca M (Modified)?", "opts": ["La última vez que un proceso del sistema leyó el fichero sin modificar su contenido", "La última vez que se modificaron los permisos, atributos o propietario del archivo", "La fecha y hora exacta en que el archivo fue creado originalmente en el volumen", "La última vez que el contenido o los datos del archivo fueron alterados o escritos"], "ans": 3, "fb": "La marca M (Modified) registra la última vez que el contenido del archivo (los datos en sí) fue alterado o escrito."}, {"id": 37, "section": "1.3. Análisis de la línea de tiempo (TimeStamp)", "q": "¿Por qué el analista NO debe asumir que un archivo no fue abierto solo porque su marca A (Accessed) sea antigua?", "opts": ["Porque los sistemas modernos deshabilitan o limitan su actualización para reducir el desgaste de SSD", "Porque la marca de acceso solo se registra cuando el archivo se elimina de la papelera", "Porque este atributo solo almacena la fecha de creación original gestionada por el kernel", "Porque los sistemas NTFS y Ext4 únicamente actualizan este campo tras reiniciar el servidor"], "ans": 0, "fb": "Para evitar el desgaste de los SSD y mejorar el rendimiento, Windows deshabilita esta actualización por defecto (ntfsdisablelastaccessupdate) y Linux usa montajes con relatime o noatime."}, {"id": 38, "section": "1.3. Análisis de la línea de tiempo (TimeStamp)", "q": "¿Qué parámetro de Windows deshabilita por defecto la actualización de la marca de último acceso y qué opciones equivalentes usa Linux?", "opts": ["En Windows ntfsdisablelastaccessupdate y en Linux las opciones de montaje relatime o noatime", "En Windows WriteProtect y en Linux el parámetro de montaje ro para solo lectura", "En Windows ActiveTimeBias y en Linux la configuración del demonio chrony o ntpd", "En Windows W32Time y en Linux el enlace simbólico situado en /etc/localtime"], "ans": 0, "fb": "En Windows se deshabilita mediante el parámetro ntfsdisablelastaccessupdate y en Linux se emplean los montajes relatime o noatime."}, {"id": 39, "section": "1.3. Análisis de la línea de tiempo (TimeStamp)", "q": "¿Qué evento documenta la marca C (Changed) en los tiempos MAC(B), conocida como ctime en Linux?", "opts": ["La última ocasión en que el usuario abrió el archivo en modo de solo lectura", "La fecha y hora exacta en que se creó originalmente el fichero en la partición del disco", "La última modificación de los metadatos o propiedades del archivo, como permisos o propietario", "El instante preciso en que el archivo fue copiado desde una memoria USB externa"], "ans": 2, "fb": "La marca C (Changed / ctime en Linux) registra la última vez que se modificaron los metadatos o propiedades del archivo, como permisos, atributos o propietario."}, {"id": 40, "section": "1.3. Análisis de la línea de tiempo (TimeStamp)", "q": "¿Cómo se denomina la marca B (Birth/Created) en sistemas de ficheros modernos de Linux como Ext4 o Btrfs?", "opts": ["Se conoce como crtime y registra la creación original del archivo en el volumen", "Se conoce como ctime y controla la desviación horaria respecto al reloj hardware", "Se conoce como mtime y almacena el instante del último cambio en el contenido", "Se conoce como atime y refleja el último acceso de lectura realizado por un proceso"], "ans": 0, "fb": "La marca B (Birth/Created) recoge la fecha y hora exacta de creación original en el volumen y en Linux moderno (Ext4, Btrfs) se denomina crtime."}, {"id": 41, "section": "1.3. Análisis de la línea de tiempo (TimeStamp)", "q": "¿Qué comandos permiten registrar la hora local de un equipo vivo antes de apagarlo en Windows y en Linux?", "opts": ["En Windows windows.info y en Linux el comando journalctl sin argumentos", "En Windows Get-WinEvent y en Linux el comando debugfs sobre el inodo raíz", "En Windows Get-Date (o date /t y time /t) y en Linux el comando timedatectl", "En Windows eventvwr.msc y en Linux el comando grep aplicado sobre syslog"], "ans": 2, "fb": "En Windows se obtiene la hora local mediante PowerShell (Get-Date) o CMD (date /t y time /t), y en Linux mediante el comando estándar timedatectl."}, {"id": 42, "section": "1.3. Análisis de la línea de tiempo (TimeStamp)", "q": "¿Qué clave del registro de Windows almacena la desviación horaria total en minutos respecto a UTC, incluyendo el horario de verano?", "opts": ["W32TimeDrift dentro de SYSTEM\\CurrentControlSet\\Services\\EventLog", "ActiveTimeBias dentro de SYSTEM\\CurrentControlSet\\Control\\TimeZoneInformation", "WriteProtect dentro de SYSTEM\\CurrentControlSet\\Control\\StorageDevicePolicies", "LastAccessUpdate dentro de SYSTEM\\CurrentControlSet\\Control\\FileSystem"], "ans": 1, "fb": "El sesgo horario (Time Bias) en Windows se verifica en la clave ActiveTimeBias bajo SYSTEM\\CurrentControlSet\\Control\\TimeZoneInformation."}, {"id": 43, "section": "1.3. Análisis de la línea de tiempo (TimeStamp)", "q": "¿Dónde se revisa la configuración de zona horaria en Linux durante el análisis de desfases?", "opts": ["En el fichero de texto plano /var/log/auth.log y en el historial .bash_history", "En la estructura del inodo raíz inspeccionada mediante el comando find", "En el archivo de configuración de red situado en la caché ARP del kernel", "En el enlace simbólico /etc/localtime hacia /usr/share/zoneinfo y en timedatectl"], "ans": 3, "fb": "En Linux el sesgo horario se comprueba revisando el enlace simbólico /etc/localtime (que apunta a /usr/share/zoneinfo) y la configuración de timedatectl."}, {"id": 44, "section": "1.3. Análisis de la línea de tiempo (TimeStamp)", "q": "¿Qué servicios de sincronización horaria (NTP) debe auditar el analista en Linux y Windows respectivamente?", "opts": ["El módulo timestomp en Linux y la utilidad LogParser en sistemas Windows", "El demonio chrony (o ntpd antiguo) en Linux y el servicio W32Time en Windows", "El demonio journald en Linux y el servicio Sysmon en sistemas Windows", "El servicio syslog en Linux y el visor de eventos eventvwr.msc en Windows"], "ans": 1, "fb": "En auditorías de sincronización NTP se verifica chrony (o ntpd en sistemas antiguos) en Linux y W32Time en Windows; si no hay NTP, se calcula la deriva (drift) del reloj."}, {"id": 45, "section": "1.3. Análisis de la línea de tiempo (TimeStamp)", "q": "¿A qué zona horaria estándar deben convertirse siempre todos los timestamps durante la normalización final del análisis?", "opts": ["Siempre a la hora local CET/CEST del lugar donde resida el perito informático", "Siempre a la hora del reloj de hardware del equipo infectado antes de apagarlo", "Siempre al formato nativo Filetime de 64 bits sin aplicar corrección de verano", "Siempre a hora UTC para correlacionar los datos heterogéneos sin errores"], "ans": 3, "fb": "Todos los timestamps (Unix Epoch, Filetime de Windows de 64 bits, etc.) deben convertirse siempre a una zona horaria estándar UTC para correlacionarlos sin errores."}, {"id": 46, "section": "1.3. Análisis de la línea de tiempo (TimeStamp)", "q": "¿En qué consiste el principio de Validación Cruzada al construir una línea temporal?", "opts": ["Comparar la hora de la BIOS con la fecha de fabricación impresa en la etiqueta del disco", "Ejecutar dos bloqueadores de escritura en serie para duplicar la velocidad de clonado", "Confirmar un mismo evento utilizando múltiples fuentes independientes como historial, logs y firewall", "Sustituir los registros de autenticación corruptos por estimaciones basadas en el tamaño del archivo"], "ans": 2, "fb": "La Validación Cruzada contrasta un mismo hecho con varias fuentes independientes (como .bash_history, /var/log/auth.log y conexiones del firewall) para evitar malas interpretaciones."}, {"id": 47, "section": "1.3. Análisis de la línea de tiempo (TimeStamp)", "q": "¿Qué función desempeña el motor de código abierto Plaso / Log2Timeline en el análisis cronológico?", "opts": ["Modificar las marcas de tiempo de archivos sospechosos para aislarlos del resto del disco", "Extraer timestamps de cientos de artefactos distintos y unificarlos en una Super Timeline", "Capturar volcados de memoria RAM en caliente minimizando la huella forense del sistema", "Traducir reglas de detección abiertas a consultas nativas de servidores SIEM comerciales"], "ans": 1, "fb": "Plaso / Log2Timeline extrae timestamps de cientos de artefactos (MFT, visor de eventos, Prefetch, historiales web) y los organiza en un único archivo cronológico masivo o Super Timeline."}, {"id": 48, "section": "1.3. Análisis de la línea de tiempo (TimeStamp)", "q": "¿Para qué se utiliza la herramienta open source Timesketch desarrollada por Google?", "opts": ["Adquirir imágenes bit a bit en formato E01 desde dispositivos móviles cifrados con APFS", "Reenviar eventos desde endpoints Windows hacia concentradores Splunk en formato JSON", "Escanear volcados de memoria RAM buscando pool tags de procesos ocultos por rootkits", "Importar la Super Timeline de Plaso para visualizarla, buscar y colaborar"], "ans": 3, "fb": "Timesketch importa la Super Timeline generada por Plaso para visualizarla gráficamente, realizar búsquedas complejas mediante consultas y trabajar de forma colaborativa."}, {"id": 49, "section": "1.3. Análisis de la línea de tiempo (TimeStamp)", "q": "¿Qué técnica antiforense consiste en alterar deliberadamente las fechas MACB de archivos maliciosos para camuflarlos?", "opts": ["Remote Wipe, ejecutable a través de redes celulares cuando falta aislamiento físico", "Timestomping, ejecutable mediante PowerShell, Metasploit, touch o debugfs", "File Carving, ejecutable localizando cabeceras binarias en espacio no asignado", "Process Hollowing, ejecutable vaciando el código en memoria de procesos legítimos"], "ans": 1, "fb": "El Timestomping falsea fechas MACB para camuflar malware, empleando en Windows PowerShell o el módulo timestomp de Metasploit, y en Linux touch o debugfs (set_inode_field)."}, {"id": 50, "section": "1.3. Análisis de la línea de tiempo (TimeStamp)", "q": "¿Qué comando básico en Linux permite al perito localizar archivos modificados en el último día dentro del directorio /etc?", "opts": ["El comando find /etc -mtime -1 para filtrar por modificación reciente", "El comando timedatectl /etc -mtime 1 para detectar desfases de reloj", "El comando touch /etc -crtime -1 para listar creaciones del último día", "El comando debugfs /etc -set_inode_field para auditar cambios de permisos"], "ans": 0, "fb": "Si el atacante no ha alterado las fechas, el comando find /etc -mtime -1 permite buscar archivos modificados en el último día en servidores Linux comprometidos."}, {"id": 51, "section": "1.3. Análisis de la línea de tiempo (TimeStamp)", "q": "¿Qué inconsistencia en la MFT de NTFS confirma técnicamente que un archivo ha sufrido Timestomping en Windows?", "opts": ["Que el tamaño visible del archivo sea inferior al bloque asignado en la tabla de inodos", "Que las fechas de $FILE_NAME (FNA) coincidan exactamente con las de $STANDARD_INFORMATION", "Que las fechas de $STANDARD_INFORMATION (SIA) sean anteriores a las de $FILE_NAME (FNA)", "Que la fecha de último acceso (A) aparezca deshabilitada por la configuración del sistema"], "ans": 2, "fb": "SIA es modificable a nivel de usuario por el malware, mientras que FNA lo gestiona exclusivamente el Kernel; si SIA es anterior a FNA, queda confirmada la manipulación antiforense."}, {"id": 52, "section": "1.4. Análisis de volatilidad", "q": "¿Cómo se define la volatilidad en el ámbito del Análisis Forense Digital?", "opts": ["La velocidad máxima a la que un disco duro puede clonarse mediante un bloqueador hardware", "La capacidad de un archivo comprimido E01 para mantener su cifrado sin suministro eléctrico", "El tiempo total que tarda un sistema operativo en sincronizar su reloj mediante servidores NTP", "La medida de la facilidad con la que una información puede perderse, modificarse o desaparecer"], "ans": 3, "fb": "La volatilidad se define como la facilidad con la que una información puede perderse, modificarse o desaparecer de un sistema informático."}, {"id": 53, "section": "1.4. Análisis de volatilidad", "q": "Al comparar el índice de vida de las fuentes de información, ¿qué diferencia existe entre un pendrive USB y la memoria RAM?", "opts": ["La RAM conserva las conexiones de red tras un apagado mientras que el USB borra sus metadatos", "Ambos soportes poseen idéntica volatilidad porque emplean celdas de memoria sin piezas mecánicas", "El USB tiene volatilidad muy baja en reposo y la RAM exige energía continua, perdiéndose al reiniciar", "El USB pierde sus datos en pocos nanosegundos y la RAM conserva su contenido durante años apagada"], "ans": 2, "fb": "Un disco externo o USB posee volatilidad muy baja (datos estables años sin electricidad), mientras que la RAM, caché ARP o registros del procesador requieren energía continua."}, {"id": 54, "section": "1.4. Análisis de volatilidad", "q": "¿Qué documento internacional estandariza las directrices de recolección y el orden estricto de volatilidad?", "opts": ["El protocolo IEEE 802.1X sobre autenticación de dispositivos en red local", "La norma ISO/IEC 17025 sobre competencia técnica de laboratorios de ensayo", "El estándar RFC 3227 (Guidelines for Evidence Collection and Archiving)", "La especificación NTFS v3 sobre tablas maestras y flujos de datos alternativos"], "ans": 2, "fb": "La comunidad forense sigue las directrices del RFC 3227 (Guidelines for Evidence Collection and Archiving), que fija la adquisición de más volátil a menos volátil."}, {"id": 55, "section": "1.4. Análisis de volatilidad", "q": "Según el orden exacto establecido en el estándar RFC 3227, ¿qué elemento ocupa el primer lugar por ser el más volátil del sistema?", "opts": ["El sistema de archivos temporal compuesto por ficheros del sistema y del usuario", "Los discos duros y el almacenamiento persistente instalados dentro del equipo", "Las configuraciones físicas y las topologías de interconexión de la red local", "Los registros y el contenido de la caché del procesador, que cambian en nanosegundos"], "ans": 3, "fb": "El primer nivel del RFC 3227 corresponde a los registros y la caché del procesador, cuya información cambia en cuestión de nanosegundos."}, {"id": 56, "section": "1.4. Análisis de volatilidad", "q": "¿Qué elementos críticos se recolectan en el segundo nivel del orden de volatilidad del RFC 3227?", "opts": ["Únicamente los archivos temporales del navegador y las copias de seguridad incrementales en disco", "Tabla de enrutamiento, caché ARP, procesos, kernel, RAM y swap/pagefile", "Exclusivamente los diagramas físicos de cableado y las etiquetas de número de serie de los equipos", "Solamente los registros de eventos .evtx almacenados en la partición principal del sistema"], "ans": 1, "fb": "El segundo nivel (paso crítico) engloba tabla de enrutamiento, caché ARP, tabla de procesos, estadísticas del kernel, volcado de memoria RAM y espacio de intercambio (swap/pagefile.sys)."}, {"id": 57, "section": "1.4. Análisis de volatilidad", "q": "Dentro de la secuencia de cinco pasos del RFC 3227, ¿qué posición ocupa el sistema de archivos temporal respecto a la RAM y los discos duros?", "opts": ["Se recolecta en tercer lugar, después de la memoria RAM y antes de los discos duros persistentes", "Se omite deliberadamente porque sus archivos siempre se duplican dentro de la caché ARP", "Se recolecta en quinto lugar, una vez documentadas todas las topologías físicas de red", "Se recolecta en primer lugar, antes incluso de los registros y la caché del procesador"], "ans": 0, "fb": "En el orden del RFC 3227, el sistema de archivos temporal ocupa el tercer lugar: tras la memoria RAM/enrutamiento (2.º) y antes del almacenamiento persistente (4.º)."}, {"id": 58, "section": "1.4. Análisis de volatilidad", "q": "¿Cuál es el último elemento (quinto nivel) en el orden de volatilidad descrito por el estándar RFC 3227?", "opts": ["Las configuraciones físicas y las topologías de red que muestran la interconexión local", "Los registros del procesador y los datos temporales alojados en la caché interna", "La tabla de procesos activos y las estadísticas internas del kernel en ejecución", "El volcado completo de la memoria RAM junto con el archivo de paginación del sistema"], "ans": 0, "fb": "El quinto y último paso del RFC 3227 corresponde a las configuraciones físicas y topologías de red, al ser la información con menor volatilidad."}, {"id": 59, "section": "1.4. Análisis de volatilidad", "q": "¿Qué limitación presenta el estándar clásico RFC 3227 respecto a los entornos de Cloud Computing?", "opts": ["Obliga a apagar el clúster completo de Kubernetes antes de consultar cualquier registro de red", "Exige trasladar físicamente los servidores del proveedor cloud a la jaula de Faraday del laboratorio", "No contempla la nube, donde instancias y contenedores pueden destruirse solos", "Prohíbe expresamente realizar snapshots o volcados de memoria en máquinas virtuales alojadas"], "ans": 2, "fb": "El RFC 3227 no contempla de forma nativa la nube; instancias, VMs o contenedores (Docker/Kubernetes) son muy volátiles al poder destruirse o reubicarse automáticamente, priorizándose sus volcados y Snapshots."}, {"id": 60, "section": "1.4. Análisis de volatilidad", "q": "Según las Reglas de Oro del triaje de volatilidad, ¿cómo debe actuar el perito si duda entre seguir recolectando evidencias o analizar en ese instante lo ya obtenido?", "opts": ["Debe detener la recolección y analizar inmediatamente los archivos para descartar falsos positivos", "Debe apagar el ordenador sin volcar la memoria y revisar únicamente los registros del cortafuegos", "Debe primar siempre la recolección, dejando el análisis profundo para el entorno seguro del laboratorio", "Debe ejecutar herramientas de edición sobre el equipo vivo para confirmar si existe malware activo"], "ans": 2, "fb": "La primera regla de oro es priorizar la recolección frente al análisis: siempre se prima la extracción en la escena y el análisis profundo se realiza después en el laboratorio."}, {"id": 61, "section": "1.4. Análisis de volatilidad", "q": "¿Qué acción criptográfica inmediata debe ejecutarse nada más terminar de volcar la memoria RAM a un archivo como memoria.raw?", "opts": ["Enviar el volcado sin cifrar por correo electrónico al departamento de análisis de malware", "Calcular su valor Hash (SHA-256) antes de interactuar para probar inmutabilidad", "Comprimir el volcado en formato ZIP estándar eliminando las páginas vacías del espacio de intercambio", "Montar el archivo en modo lectura-escritura para corregir posibles desfases horarios en sus cabeceras"], "ans": 1, "fb": "Al igual que con los discos, la regla de aseguramiento criptográfico inmediato exige calcular el Hash (SHA-256) del volcado de RAM antes de interactuar con el archivo."}, {"id": 62, "section": "1.4. Análisis de volatilidad", "q": "¿Qué requisito imprescindible debe cumplir la documentación cronometrada durante cada extracción volátil?", "opts": ["Registrar fechas y horas precisas especificando siempre si corresponden a hora local o a UTC", "Omitir el uso de scripts automatizados para redactar todas las marcas temporales a mano al final", "Convertir todas las horas a formato hexadecimal antes de incluirlas en las notas de campo", "Anotar únicamente el día de la intervención sin detallar los minutos ni el huso horario"], "ans": 0, "fb": "La documentación cronometrada requiere anotar fechas y horas precisas (preferiblemente con scripts) especificando siempre si corresponden a hora local o a UTC."}, {"id": 63, "section": "1.4. Análisis de volatilidad", "q": "¿Por qué amenazas avanzadas como Cobalt Strike o el Fileless Malware exigen analizar la memoria RAM?", "opts": ["Porque solo almacenan su código ejecutable dentro de las instantáneas incrementales de APFS", "Porque se inyectan en RAM para evadir antivirus sin tocar el disco duro", "Porque cifran exclusivamente los registros del procesador impidiendo leer el sistema de ficheros", "Porque sustituyen el firmware del bloqueador hardware durante el proceso de clonado en muerto"], "ans": 1, "fb": "El Fileless Malware (malware sin archivo) y amenazas como Cobalt Strike se inyectan directamente en memoria RAM para eludir antivirus tradicionales sin dejar rastro evidente en disco."}, {"id": 64, "section": "1.4. Análisis de volatilidad", "q": "¿Con qué finalidad utilizan frecuentemente objetos Mutex (Exclusión Mutua) los creadores de malware?", "opts": ["Para borrar automáticamente los registros de eventos de seguridad al cerrar la sesión del usuario", "Para comprimir los archivos exfiltrados antes de enviarlos a través de conexiones cifradas", "Para sincronizar el reloj del sistema operativo con el servidor de Comando y Control externo", "Para garantizar que solo se ejecute una instancia de su código y evitar colapsar el equipo"], "ans": 3, "fb": "El malware emplea objetos Mutex para asegurar que solo corra una única instancia de su código malicioso, evitando lanzarse múltiples veces, colapsar el equipo y delatar su presencia."}, {"id": 65, "section": "1.4. Análisis de volatilidad", "q": "¿Qué plugin de Volatility 3 permite listar los objetos Mutex residentes en memoria, pudiendo revelar indicadores como WininetConnectionMutex o _SHuassist.mtx?", "opts": ["El plugin windows.info enfocado en la identificación inicial del sistema operativo", "El plugin windows.mutantscan.MutantScan orientado al rastreo de exclusión mutua", "El plugin windows.pslist encargado de recorrer la lista vinculada de procesos", "El plugin windows.netscan destinado a enumerar las conexiones de red activas"], "ans": 1, "fb": "Mediante el plugin windows.mutantscan.MutantScan se listan los Mutex en memoria, donde hallazgos como WininetConnectionMutex o _SHuassist.mtx indican infección."}, {"id": 66, "section": "1.4. Análisis de volatilidad", "q": "¿En qué consiste la técnica de Process Hollowing que el analista busca en un volcado de memoria con el plugin windows.malfind?", "opts": ["Ocultar datos maliciosos en un flujo alternativo NTFS sin modificar el tamaño visible del fichero", "Desconectar la tarjeta de red del equipo comprometido para impedir el rastreo desde el laboratorio", "Alterar las fechas de creación de un ejecutable en la MFT para que parezca anterior a la infección", "Levantar un proceso legítimo como svchost.exe, vaciar su código en memoria y rellenarlo con malware"], "ans": 3, "fb": "En el Process Hollowing el atacante inicia un proceso legítimo (svchost.exe, explorer.exe), vacía su código en memoria y lo sustituye por código malicioso, detectable con windows.malfind."}, {"id": 67, "section": "1.4. Análisis de volatilidad", "q": "¿Qué permite descubrir el análisis de conexiones de red en tiempo real (estado Established) dentro de un volcado de memoria?", "opts": ["Servidores de Comando y Control (C&C), la IP remota y el proceso exacto que exfiltra datos", "La topología física del cableado estructurado y el número de serie de los switches de planta", "Las contraseñas almacenadas en las copias de seguridad históricas de servidores apagados", "Los controladores Plug and Play de memorias USB retiradas semanas antes del incidente"], "ans": 0, "fb": "El análisis de conexiones establecidas en memoria permite descubrir comunicaciones hacia servidores de Comando y Control (C&C), identificando la IP remota y el proceso responsable."}, {"id": 68, "section": "1.5. Extracción de información (Volatility)", "q": "¿Qué es Volatility Framework y cómo se ejecuta para extraer artefactos de volcados de memoria RAM?", "opts": ["Un bloqueador de escritura por software exclusivo para sistemas de ficheros NTFS y APFS", "Una herramienta forense de código abierto por línea de comandos basada en la ejecución de plugins", "Un sistema SIEM comercial con interfaz web diseñado para correlacionar logs de cortafuegos", "Una distribución Linux en formato Live USB dedicada al clonado físico de discos duros"], "ans": 1, "fb": "Volatility es un framework forense open source ejecutado por línea de comandos que analiza volcados de RAM de Windows, Linux y macOS mediante plugins específicos."}, {"id": 69, "section": "1.5. Extracción de información (Volatility)", "q": "¿Qué diferencia arquitectónica clave distingue a Volatility 3 frente a la versión clásica Volatility 2?", "opts": ["Volatility 3 requiere introducir manualmente el perfil exacto del SO antes de cada comando", "Volatility 3 usa Python 3 y tablas de símbolos (ISF) en lugar de requerir perfiles como Volatility 2", "Volatility 3 funciona únicamente sobre sistemas Windows mientras que Volatility 2 soporta Linux", "Volatility 3 sustituye la línea de comandos por un entorno gráfico que impide exportar salidas CSV"], "ans": 1, "fb": "Volatility 2 (Python 2) exige determinar primero un Perfil (Profile) exacto como Win7SP1x64, mientras que Volatility 3 (Python 3) emplea tablas de símbolos (Symbol Tables / ISF) automáticas."}, {"id": 70, "section": "1.5. Extracción de información (Volatility)", "q": "¿Dónde reside el verdadero valor profesional del analista al trabajar con Volatility según el temario?", "opts": ["En modificar directamente el volcado binario para reparar las estructuras dañadas del kernel", "En reescribir el código fuente de los plugins en lenguaje ensamblador antes de cada análisis", "En su capacidad de interpretación para detectar inmediatamente elementos anómalos en las salidas", "En memorizar de carrerilla todos los argumentos y nombres de comandos de ambas versiones"], "ans": 2, "fb": "El objetivo no es memorizar comandos de carrerilla, sino desarrollar la capacidad de interpretación para observar una salida (como un listado de procesos) y detectar anomalías."}, {"id": 71, "section": "1.5. Extracción de información (Volatility)", "q": "¿Qué plugins se utilizan en la primera fase (Identificación del Sistema) en Volatility 2 y en Volatility 3 respectivamente?", "opts": ["El plugin imageinfo en Volatility 2 y el plugin windows.info en Volatility 3", "El plugin psscan en Volatility 2 y el plugin windows.malfind en Volatility 3", "El plugin mutantscan en Volatility 2 y el plugin windows.pslist en Volatility 3", "El plugin netscan en Volatility 2 y el plugin windows.pstree en Volatility 3"], "ans": 0, "fb": "La caracterización inicial del sistema se realiza ejecutando imageinfo en Volatility 2 o windows.info en Volatility 3."}, {"id": 72, "section": "1.5. Extracción de información (Volatility)", "q": "¿Qué tres datos mínimos obligatorios debe extraer el perito en la fase inicial de System Info sobre un volcado de memoria?", "opts": ["Listado de usuarios locales, contraseñas en texto claro e historial del navegador web", "Sistema operativo y versión, arquitectura (x86 o x64) y fecha y hora exacta del volcado", "Versión del antivirus instalado, número de serie de la placa base y ruta de los logs EVTX", "Dirección MAC de la tarjeta de red, clave de cifrado BitLocker y tamaño del disco duro"], "ans": 1, "fb": "En la fase de System Info se debe extraer como mínimo el Sistema Operativo y versión (Service Pack/Build), la arquitectura (32 o 64 bits) y la fecha y hora exacta del volcado."}, {"id": 73, "section": "1.5. Extracción de información (Volatility)", "q": "¿Por qué resulta fundamental extraer la fecha y hora exacta del volcado de memoria durante la primera fase de análisis?", "opts": ["Porque permite calcular automáticamente el hash MD5 del disco duro sin usar bloqueador", "Porque sirve para restaurar las fechas originales de archivos manipulados mediante Timestomping", "Porque sin ese dato Volatility 3 no puede cargar las tablas de símbolos del sistema operativo", "Porque es el pilar para sincronizar la Super Timeline del incidente y evaluar desfases horarios"], "ans": 3, "fb": "El timestamp exacto de la captura de memoria es el pilar fundamental sobre el que se sincroniza la Línea Temporal (Super Timeline) y se evalúan los desfases horarios."}, {"id": 74, "section": "1.5. Extracción de información (Volatility)", "q": "¿Qué plugins de Volatility 3 permiten listar los procesos activos y su relación jerárquica durante la segunda fase de análisis?", "opts": ["Los plugins windows.info y windows.netscan para auditar puertos y versiones del SO", "Los plugins imageinfo y timedatectl para correlacionar eventos de inicio de sesión", "Los plugins windows.pslist y windows.pstree para inspeccionar procesos y jerarquías", "Los plugins windows.malfind y windows.mutantscan para examinar claves de registro"], "ans": 2, "fb": "En la segunda fase se emplean plugins como windows.pslist o windows.pstree para listar los procesos activos y examinar su nombre, PID y PPID."}, {"id": 75, "section": "1.5. Extracción de información (Volatility)", "q": "Al examinar el listado de procesos en Volatility, ¿qué tres campos obligatorios debe analizar el perito?", "opts": ["Dirección IP de origen, puerto de destino y protocolo de transporte utilizado", "Hash SHA-256 del binario, fecha de último acceso y nombre del usuario propietario", "Ruta del archivo en NTFS, tamaño comprimido en E01 y firma digital del fabricante", "Nombre del proceso, identificador numérico (PID) y proceso padre (PPID)"], "ans": 3, "fb": "Al listar procesos es obligatorio revisar el nombre del proceso (detectando errores tipográficos intencionados), el PID y el PPID (Parent Process ID)."}, {"id": 76, "section": "1.5. Extracción de información (Volatility)", "q": "¿Qué hallazgo relacionado con el PPID (Parent Process ID) constituye un Indicador de Compromiso (IoC) crítico en memoria?", "opts": ["Un proceso de navegador web que mantiene varias pestañas abiertas de forma simultánea", "Un proceso del sistema operativo con un número PID menor que el de una aplicación de usuario", "Un proceso legítimo del kernel que figura en la lista sin tener un archivo temporal asociado", "Un proceso hijo naciendo de un padre ilógico, como cmd.exe lanzado desde iexplore.exe o Word"], "ans": 3, "fb": "Un proceso hijo que nace de un proceso padre ilógico (por ejemplo, una consola cmd.exe originada desde iexplore.exe o un documento de Word) es un IoC crítico."}, {"id": 77, "section": "1.5. Extracción de información (Volatility)", "q": "¿De qué estructura interna de Windows obtiene su información el comando básico pslist?", "opts": ["De las etiquetas estructurales o pool tags dispersas en el espacio libre del disco duro", "De los registros binarios de eventos situados en la carpeta System32\\winevt\\Logs", "De la lista vinculada ActiveProcessLinks dentro de la estructura EPROCESS del sistema operativo", "De la clave del registro TimeZoneInformation almacenada en el archivo de paginación"], "ans": 2, "fb": "El comando básico pslist lee la lista vinculada proporcionada por Windows en la estructura EPROCESS, concretamente el campo ActiveProcessLinks."}, {"id": 78, "section": "1.5. Extracción de información (Volatility)", "q": "¿Qué técnica avanzada emplea un rootkit para desvincular su proceso malicioso de la lista del sistema operativo y volverse invisible al Administrador de Tareas?", "opts": ["DKOM (Direct Kernel Object Manipulation), manipulando directamente objetos del kernel", "Carving, fragmentando el binario malicioso en sectores no asignados del volumen", "Timestomping, alterando las marcas temporales de los archivos en la Master File Table", "Normalización horaria, modificando el sesgo UTC para ocultar la hora de ejecución"], "ans": 0, "fb": "Los rootkits avanzados aplican DKOM (Direct Kernel Object Manipulation) para desvincular su proceso de ActiveProcessLinks y hacerse invisibles al Administrador de Tareas y a pslist."}, {"id": 79, "section": "1.5. Extracción de información (Volatility)", "q": "¿Cómo funciona el plugin windows.psscan para descubrir malware oculto que elude a windows.pslist?", "opts": ["Ignora la lista del SO y escanea la memoria byte a byte buscando pool tags de procesos", "Compara los atributos SIA y FNA de cada ejecutable presente en la partición principal", "Consulta los registros de seguridad de Windows buscando eventos con identificador 4688", "Intercepta las tramas de red salientes para identificar los procesos asociados a cada socket"], "ans": 0, "fb": "windows.psscan ignora la lista vinculada del SO y escanea la memoria byte a byte buscando firmas o pool tags; un proceso presente en psscan pero ausente en pslist delata DKOM."}, {"id": 80, "section": "1.5. Extracción de información (Volatility)", "q": "¿Qué plugin de Volatility 3 permite buscar en la memoria estructuras de red que revelen conexiones activas hacia servidores de Comando y Control?", "opts": ["El plugin windows.info para verificar la arquitectura y fecha exacta del volcado", "El plugin windows.psscan para localizar procesos desvinculados mediante pool tags", "El plugin windows.pstree para representar la relación entre procesos padre e hijo", "El plugin windows.netscan para identificar conexiones activas y procesos"], "ans": 3, "fb": "El plugin windows.netscan busca en memoria estructuras de red que revelan qué procesos mantienen conexiones activas hacia direcciones IP externas sospechosas (C&C)."}, {"id": 81, "section": "1.5. Extracción de información (Volatility)", "q": "¿Por qué es imprescindible documentar el análisis con Volatility de manera que sea 100% replicable por otro perito independiente?", "opts": ["Porque cuestionar la fiabilidad y el uso de las herramientas es una estrategia habitual en tribunales", "Porque los resultados en formato CSV solo tienen validez legal si los firman dos peritos a la vez", "Porque las tablas de símbolos ISF cambian aleatoriamente en cada ejecución sobre el mismo archivo", "Porque Volatility borra automáticamente el archivo de volcado tras finalizar la ejecución de plugins"], "ans": 0, "fb": "Una estrategia de defensa habitual ante un tribunal es cuestionar la fiabilidad y uso de las herramientas forenses; la replicabilidad total blinda la validez legal del peritaje."}, {"id": 82, "section": "1.5. Extracción de información (Volatility)", "q": "¿Qué requisito relativo a los hashes debe incluirse en el informe pericial antes de ejecutar comandos de Volatility sobre un volcado de memoria?", "opts": ["Sustituir los hashes del fichero original por la fecha y hora local del equipo del perito", "Registrar al menos dos hashes diferentes (como SHA-256 y MD5) del fichero original del volcado", "Generar un hash distinto para cada línea de la salida de pslist omitiendo el volcado completo", "Calcular únicamente un hash MD5 una vez finalizados todos los plugins y cerrado el informe"], "ans": 1, "fb": "Para demostrar que la evidencia no se alteró durante el análisis, el informe debe registrar al menos dos hashes diferentes (SHA-256 y MD5) del volcado original antes de analizarlo."}, {"id": 83, "section": "1.5. Extracción de información (Volatility)", "q": "¿Qué elementos deben adjuntarse y detallarse en el informe pericial y sus anexos para garantizar la replicabilidad del análisis con Volatility?", "opts": ["Únicamente un resumen ejecutivo sin comandos ni datos técnicos para no confundir al tribunal", "Solo capturas parciales de pantalla del proceso malicioso sin especificar versión ni entradas", "Versión exacta, sintaxis de comandos y salidas en bruto en CSV o texto", "El código fuente completo de Python 3 y una copia sin comprimir del sistema operativo del laboratorio"], "ans": 2, "fb": "La documentación replicable exige especificar la versión exacta de Volatility (ej. 3.2), la sintaxis exacta de comandos e inputs, los hashes de verificación y las salidas en bruto (CSV o texto plano) en anexos."}, {"id": 84, "section": "1.6. Análisis de Logs, herramientas más usadas", "q": "¿Qué dos datos fundamentales proporciona como mínimo cada entrada registrada en un fichero de log?", "opts": ["La versión exacta del sistema operativo y la arquitectura de la memoria volátil", "El hash SHA-256 del ejecutable implicado y la dirección física del sector en disco", "El detalle específico del suceso ocurrido y su marca de tiempo exacta (timestamp)", "El nombre completo del atacante remoto y la contraseña en texto claro utilizada"], "ans": 2, "fb": "Cada entrada de un log representa un evento específico y proporciona como mínimo dos datos clave: el detalle del suceso y su timestamp exacto."}, {"id": 85, "section": "1.6. Análisis de Logs, herramientas más usadas", "q": "¿En qué formato y ruta principal almacena Windows la inmensa mayoría de sus eventos críticos (Sistema, Seguridad y Aplicaciones)?", "opts": ["En bases de datos comprimidas .e01 situadas dentro de %WINDIR%\\INF\\Panther\\", "En ficheros XML editables alojados en la partición de arranque EFI del sistema", "En archivos de texto plano con extensión .log ubicados en la carpeta /var/log/windows/", "En archivos binarios con extensión .evtx ubicados en %WINDIR%\\System32\\winevt\\Logs\\"], "ans": 3, "fb": "Windows almacena los eventos estructurados en archivos binarios .evtx, residiendo los críticos (Sistema, Seguridad y Aplicaciones) en %WINDIR%\\System32\\winevt\\Logs\\."}, {"id": 86, "section": "1.6. Análisis de Logs, herramientas más usadas", "q": "¿A qué sucesos corresponden respectivamente los Event IDs críticos de Windows 4624, 4625 y 4688?", "opts": ["Alteración de fecha de archivo (4624), volcado de memoria RAM (4625) y cambio de zona horaria (4688)", "Inicio exitoso (4624), inicio fallido (4625) y creación de proceso (4688)", "Creación de proceso (4624), conexión de red saliente (4625) y borrado de log de seguridad (4688)", "Inicio de sesión fallido (4624), instalación de controlador USB (4625) y apagado del equipo (4688)"], "ans": 1, "fb": "En Windows, el Event ID 4624 corresponde a inicio de sesión exitoso, el 4625 a inicio de sesión fallido y el 4688 a la creación de un nuevo proceso."}, {"id": 87, "section": "1.6. Análisis de Logs, herramientas más usadas", "q": "¿Qué archivo de registro de Windows debe analizar el perito para auditar qué dispositivos Plug and Play (como memorias USB) se conectaron físicamente?", "opts": ["El archivo %WINDIR%\\INF\\setupapi.dev.log correspondiente a dispositivos y controladores", "El directorio %WINDIR%\\PANTHER\\ reservado para errores de actualización del sistema", "El archivo %WINDIR%\\INF\\setupapi.app.log dedicado exclusivamente a aplicaciones de usuario", "El fichero /var/log/auth.log destinado al control de sesiones remotas por SSH"], "ans": 0, "fb": "Para auditar dispositivos físicos conectados (como memorias USB) se analiza el log Plug and Play %WINDIR%\\INF\\setupapi.dev.log, mientras que setupapi.app.log registra instalación de software."}, {"id": 88, "section": "1.6. Análisis de Logs, herramientas más usadas", "q": "¿Dónde residen las trazas de errores y acciones ejecutadas durante una actualización del sistema operativo Windows?", "opts": ["En la carpeta %WINDIR%\\System32\\winevt\\Logs\\ junto con los eventos de seguridad", "En las rutas %WINDIR%\\$Windows.~BT\\Sources\\Panther\\ y %WINDIR%\\PANTHER\\", "En los archivos de texto plano setupapi.dev.log y setupapi.app.log de la carpeta INF", "En el enlace simbólico /etc/localtime y en el subdirectorio /usr/share/zoneinfo/"], "ans": 1, "fb": "Las trazas de errores y acciones de actualización de Windows se almacenan en %WINDIR%\\$Windows.~BT\\Sources\\Panther\\ y %WINDIR%\\PANTHER\\."}, {"id": 89, "section": "1.6. Análisis de Logs, herramientas más usadas", "q": "En distribuciones Linux tipo Debian/Ubuntu, ¿dónde se ubican tradicionalmente los logs en texto plano y qué registran auth.log y syslog?", "opts": ["En /etc/log/, registrando auth.log la instalación de drivers y syslog las conexiones USB", "En /var/log/, registrando auth.log los inicios de sesión SSH y syslog los mensajes generales", "En /usr/share/log/, registrando auth.log los eventos binarios y syslog los volcados de RAM", "En /tmp/logs/, registrando auth.log las reglas del firewall y syslog las fechas de creación"], "ans": 1, "fb": "En sistemas tipo Debian/Ubuntu los logs en texto plano se ubican en /var/log/, destacando /var/log/auth.log (inicios de sesión por SSH) y /var/log/syslog (mensajes generales)."}, {"id": 90, "section": "1.6. Análisis de Logs, herramientas más usadas", "q": "¿Qué demonio centraliza los logs en formato binario en sistemas Linux modernos con Systemd y qué comando se usa para consultarlos?", "opts": ["El demonio syslogd centraliza los registros binarios y se consultan con el comando debugfs", "El demonio chrony centraliza los registros binarios y se consultan con el comando timedatectl", "El demonio ntpd centraliza los registros binarios y se consultan con el comando touch", "El demonio journald centraliza los registros binarios y se consultan con el comando journalctl"], "ans": 3, "fb": "Los sistemas Linux modernos con Systemd centralizan sus logs en formato binario mediante el demonio journald, que se lee y filtra usando journalctl."}, {"id": 91, "section": "1.6. Análisis de Logs, herramientas más usadas", "q": "¿Qué ventaja ofrece el comando de PowerShell Get-WinEvent frente a la herramienta gráfica Visor de Eventos (eventvwr.msc) en Windows?", "opts": ["Permite descifrar automáticamente discos protegidos con BitLocker sin acceso al chip TPM", "Permite convertir los archivos binarios .evtx en imágenes forenses comprimidas E01", "Permite automatizar búsquedas y realizar filtrados masivos de forma mucho más rápida", "Permite ejecutar consultas SQL nativas directamente sobre archivos de texto plano de Linux"], "ans": 2, "fb": "Aunque el Visor de Eventos (eventvwr.msc) es la herramienta gráfica básica, los analistas usan Get-WinEvent en PowerShell para automatizar búsquedas y filtrar grandes volúmenes con rapidez."}, {"id": 92, "section": "1.6. Análisis de Logs, herramientas más usadas", "q": "¿Qué conjunto de comandos nativos de consola se emplea en entornos Unix/Linux para filtrar patrones o aislar rangos de fechas en logs?", "opts": ["Comandos como pslist, psscan, malfind o netscan sobre volcados de memoria RAM", "Comandos como grep, cut, awk o sed aplicados sobre los ficheros de registro", "Comandos como dd, touch, debugfs o timedatectl sobre los inodos del disco", "Comandos como Get-Date, Get-WinEvent, eventvwr o LogParser sobre archivos .evtx"], "ans": 1, "fb": "En entornos Unix/Linux se utilizan herramientas CLI nativas como grep, cut, awk o sed para extraer líneas con patrones específicos (ej. 'Failed') o aislar rangos temporales."}, {"id": 93, "section": "1.6. Análisis de Logs, herramientas más usadas", "q": "¿Qué capacidad distintiva ofrece la herramienta de línea de comandos Microsoft LogParser en el análisis de registros?", "opts": ["Permite realizar consultas SQL directamente sobre archivos de texto, CSV y eventos .evtx", "Permite instalar agentes ligeros en endpoints Linux para detectar vulnerabilidades en vivo", "Permite montar instantáneas incrementales de macOS para recuperar logs eliminados", "Permite traducir firmas genéricas Sigma a consultas nativas de Elastic Stack y QRadar"], "ans": 0, "fb": "Microsoft LogParser es una potente utilidad CLI que permite lanzar consultas SQL directamente sobre archivos de texto, CSV y registros de eventos de Windows (.evtx)."}, {"id": 94, "section": "1.6. Análisis de Logs, herramientas más usadas", "q": "¿Qué utilidades ligeras y portables de Nirsoft son muy apreciadas en triaje rápido, y qué suites forenses examinan archivos EVTX en bruto?", "opts": ["FullEventLogView y EventLogSourcesView de Nirsoft; y suites como Autopsy o X-Ways Forensics", "Timesketch y Log2Timeline de Nirsoft; y suites forenses como CAINE o Tsurugi Linux", "DumpIt y Guymager de Nirsoft; y suites forenses como Cellebrite o MSAB para móviles", "Universal Forwarder y NXLog de Nirsoft; y suites forenses como Splunk o Graylog Open"], "ans": 0, "fb": "Nirsoft aporta utilidades portables como FullEventLogView y EventLogSourcesView para triaje rápido, mientras que suites como Autopsy o X-Ways Forensics analizan EVTX en bruto en muerto."}, {"id": 95, "section": "1.6. Análisis de Logs, herramientas más usadas", "q": "¿Qué eventos críticos de muy bajo nivel registra Sysinternals Sysmon en los Event IDs 1, 2 y 3?", "opts": ["Actualización del kernel (1), sincronización NTP con W32Time (2) y borrado de caché ARP (3)", "Bloqueo de escritura software (1), volcado de memoria RAM (2) y creación de objetos Mutex (3)", "Creación de procesos con hashes (1), cambio de creación (2) y red con proceso (3)", "Inicio de sesión exitoso (1), inicio de sesión fallido (2) y conexión física de dispositivos USB (3)"], "ans": 2, "fb": "Sysmon aporta gran granularidad registrando creación de procesos con hashes criptográficos (ID 1), Timestomping o cambio de fecha de creación (ID 2) y conexiones de red con su proceso origen (ID 3)."}, {"id": 96, "section": "1.6. Análisis de Logs, herramientas más usadas", "q": "¿Qué tres componentes integran el ecosistema open source Stack ELK utilizado para procesar y visualizar logs?", "opts": ["Elasticsearch (motor de búsqueda), Logstash (procesado) y Kibana (visualización)", "EnCase (imagen forense), LinuxSyslog (ingesta) y KeyVault (cifrado de eventos)", "EventViewer (recolección), LogParser (consultas SQL) y KernelLog (almacenamiento)", "EndpointAgent (triaje), LiveDumper (memoria RAM) y Kubernetes (orquestación)"], "ans": 0, "fb": "El Stack ELK combina Elasticsearch como motor de búsqueda, Logstash para el procesado de eventos y Kibana para la visualización."}, {"id": 97, "section": "1.6. Análisis de Logs, herramientas más usadas", "q": "¿Cómo opera la plataforma libre Wazuh sobre la base del ecosistema ELK?", "opts": ["Como herramienta de adquisición en muerto que clona particiones Ext4 y NTFS en formato RAW", "Como repositorio de reglas propietarias exclusivas para servidores comerciales de correo", "Como plugin oficial de Volatility 3 dedicado a detectar inyecciones de código en memoria RAM", "Como plataforma XDR/SIEM que instala agentes en endpoints para recolectar logs y auditar en tiempo real"], "ans": 3, "fb": "Wazuh es una plataforma XDR/SIEM libre que opera sobre ELK e instala agentes en los endpoints para recolectar logs, detectar vulnerabilidades y auditar configuraciones en tiempo real."}, {"id": 98, "section": "1.6. Análisis de Logs, herramientas más usadas", "q": "¿Qué elementos caracterizan a la solución SIEM comercial Splunk en entornos corporativos exigentes?", "opts": ["Su dependencia exclusiva del demonio journald y su falta de soporte para entornos Cloud", "Su licencia abierta gratuita sin agente cliente y el uso exclusivo de consultas SQL estándar", "Su integración directa en el registro de Windows mediante la clave WriteProtect", "Su cliente Universal Forwarder para reenviar eventos y su lenguaje avanzado de búsqueda SPL"], "ans": 3, "fb": "Splunk es uno de los SIEM comerciales más potentes; utiliza Universal Forwarder para reenviar eventos al concentrador y ofrece capacidades avanzadas mediante el lenguaje SPL."}, {"id": 99, "section": "1.6. Análisis de Logs, herramientas más usadas", "q": "¿Qué papel desempeñan los enrutadores de eventos como NXLog antes de que los registros lleguen al SIEM?", "opts": ["Generan volcados completos de memoria RAM cada vez que detectan un evento de inicio de sesión", "Ejecutan el bloqueador de escritura en los servidores web para impedir la rotación de archivos", "Leen logs dispares, los transforman a un estándar como JSON y los envían", "Sustituyen completamente al concentrador SIEM eliminando la necesidad de indexar los sucesos"], "ans": 2, "fb": "Agentes enrutadores como NXLog leen logs de orígenes heterogéneos, los normalizan a un formato estándar (como JSON) y los reenvían al concentrador SIEM."}, {"id": 100, "section": "1.6. Análisis de Logs, herramientas más usadas", "q": "¿Qué son las reglas Sigma utilizadas en los Centros de Operaciones de Seguridad (SOC) modernos?", "opts": ["Un conjunto de directrices legales que regulan la custodia física de dispositivos móviles en jaulas de Faraday", "Un formato contenedor de imágenes de disco que compite con E01 al incrustar hashes SHA-256", "Un protocolo de sincronización horaria que sustituye a chrony y W32Time en infraestructuras en la nube", "Formato abierto de firmas traducible a consultas de Splunk, Elastic o QRadar"], "ans": 3, "fb": "Sigma es un formato genérico y abierto de firmas para describir comportamientos sospechosos (como un volcado LSASS en el evento 4656) traducible automáticamente a consultas de Splunk, Elasticsearch o QRadar."}];
+  const LETTERS = ["A", "B", "C", "D"];
+  const STORAGE_KEY = "ceti_afi_ud1_failed_ids_v1";
+
+  const SECTIONS = [
+    "1.1. Identificación de los dispositivos a analizar",
+    "1.2. Recolección de evidencias (trabajar un escenario)",
+    "1.3. Análisis de la línea de tiempo (TimeStamp)",
+    "1.4. Análisis de volatilidad",
+    "1.5. Extracción de información (Volatility)",
+    "1.6. Análisis de Logs, herramientas más usadas"
+  ];
+
+  // State
+  let failedIds = loadFailedIds();
+  let activeMode = "full"; // 'full' | 'exam' | 'section' | 'fails'
+  let activeSection = null;
+  let sessionQuestions = [];
+  let currentIndex = 0;
+  let sessionAnswers = {}; // { questionId: selectedOptionIndex }
+  let timerInterval = null;
+  let elapsedSeconds = 0;
+  let finished = false;
+
+  // DOM Elements
+  const btnModeFull = document.getElementById("btnModeFull");
+  const btnModeExam = document.getElementById("btnModeExam");
+  const btnModeFails = document.getElementById("btnModeFails");
+  const failsCountPill = document.getElementById("failsCountPill");
+  const chkShuffle = document.getElementById("chkShuffle");
+  const sectionBadgesEl = document.getElementById("sectionBadges");
+
+  const statusPanel = document.getElementById("statusPanel");
+  const modeTitleEl = document.getElementById("modeTitle");
+  const chipProgress = document.getElementById("chipProgress");
+  const chipOk = document.getElementById("chipOk");
+  const chipKo = document.getElementById("chipKo");
+  const chipTimer = document.getElementById("chipTimer");
+  const progressFill = document.getElementById("progressFill");
+
+  const quizCard = document.getElementById("quizCard");
+  const emptyStateCard = document.getElementById("emptyStateCard");
+  const qSectionTag = document.getElementById("qSectionTag");
+  const qNumTag = document.getElementById("qNumTag");
+  const qText = document.getElementById("qText");
+  const optionsList = document.getElementById("optionsList");
+  const feedbackBox = document.getElementById("feedbackBox");
+  const feedbackTitle = document.getElementById("feedbackTitle");
+  const feedbackText = document.getElementById("feedbackText");
+  const btnPrev = document.getElementById("btnPrev");
+  const btnNext = document.getElementById("btnNext");
+  const btnFinish = document.getElementById("btnFinish");
+
+  const resultsCard = document.getElementById("resultsCard");
+  const gradeCircle = document.getElementById("gradeCircle");
+  const gradeVal = document.getElementById("gradeVal");
+  const resultsHeading = document.getElementById("resultsHeading");
+  const resultsSub = document.getElementById("resultsSub");
+  const resultsTimeBadge = document.getElementById("resultsTimeBadge");
+  const resOk = document.getElementById("resOk");
+  const resKo = document.getElementById("resKo");
+  const resBlank = document.getElementById("resBlank");
+  const resTotal = document.getElementById("resTotal");
+  const sectionChart = document.getElementById("sectionChart");
+  const btnResFails = document.getElementById("btnResFails");
+  const btnResRetry = document.getElementById("btnResRetry");
+  const btnResFull = document.getElementById("btnResFull");
+
+  function loadFailedIds() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return new Set();
+      const arr = JSON.parse(raw);
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch (e) {
+      return new Set();
+    }
+  }
+
+  function saveFailedIds() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(failedIds)));
+    } catch (e) {}
+    updateFailsPill();
+  }
+
+  function updateFailsPill() {
+    const count = failedIds.size;
+    failsCountPill.textContent = String(count);
+    btnModeFails.disabled = (count === 0);
+  }
+
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function formatTime(secs) {
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+  }
+
+  function stopTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+  }
+
+  function startTimer(showLive) {
+    stopTimer();
+    elapsedSeconds = 0;
+    chipTimer.style.display = showLive ? "inline-flex" : "none";
+    chipTimer.textContent = "⏱ 00:00";
+    timerInterval = setInterval(() => {
+      elapsedSeconds++;
+      if (showLive) {
+        chipTimer.textContent = "⏱ " + formatTime(elapsedSeconds);
+      }
+    }, 1000);
+  }
+
+  function buildSectionBadges() {
+    sectionBadgesEl.innerHTML = "";
+    SECTIONS.forEach(sec => {
+      const count = BANK.filter(q => q.section === sec).length;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sec-badge";
+      btn.dataset.section = sec;
+      const shortName = sec.replace(/\s*\(.*?\)\s*/g, "").trim();
+      btn.textContent = `${shortName} (${count})`;
+      btn.addEventListener("click", () => startMode("section", sec));
+      sectionBadgesEl.appendChild(btn);
+    });
+  }
+
+  function highlightActiveControls() {
+    btnModeFull.classList.toggle("btn-active", activeMode === "full");
+    btnModeExam.classList.toggle("btn-active", activeMode === "exam");
+    btnModeFails.classList.toggle("btn-active", activeMode === "fails");
+    document.querySelectorAll(".sec-badge").forEach(b => {
+      b.classList.toggle("active", activeMode === "section" && b.dataset.section === activeSection);
+    });
+  }
+
+  function buildExamPool20() {
+    // 6 sections -> 3 per section = 18, + 1 extra from 2 distinct random sections = 20
+    const extraSections = new Set(shuffleArray(SECTIONS).slice(0, 2));
+    let pool = [];
+    SECTIONS.forEach(sec => {
+      const secQs = shuffleArray(BANK.filter(q => q.section === sec));
+      const take = extraSections.has(sec) ? 4 : 3;
+      pool = pool.concat(secQs.slice(0, take));
+    });
+    return pool;
+  }
+
+  function startMode(mode, sectionName = null) {
+    activeMode = mode;
+    activeSection = sectionName;
+    sessionAnswers = {};
+    currentIndex = 0;
+    finished = false;
+
+    let pool = [];
+    let label = "";
+
+    if (mode === "full") {
+      pool = BANK.slice();
+      label = "Test Completo (100 preguntas)";
+    } else if (mode === "exam") {
+      pool = buildExamPool20();
+      label = "Simulacro Examen (20 preguntas)";
+    } else if (mode === "section") {
+      pool = BANK.filter(q => q.section === sectionName);
+      label = `Apartado: ${sectionName} (${pool.length} preguntas)`;
+    } else if (mode === "fails") {
+      pool = BANK.filter(q => failedIds.has(q.id));
+      label = `Repasar Fallos (${pool.length} preguntas)`;
+    }
+
+    if (chkShuffle.checked && pool.length > 1) {
+      pool = shuffleArray(pool);
+    }
+
+    sessionQuestions = pool;
+    modeTitleEl.textContent = label;
+    highlightActiveControls();
+
+    resultsCard.classList.remove("show");
+    emptyStateCard.style.display = "none";
+    statusPanel.style.display = "block";
+    quizCard.style.display = "block";
+
+    if (sessionQuestions.length === 0) {
+      stopTimer();
+      quizCard.style.display = "none";
+      emptyStateCard.style.display = "block";
+      return;
+    }
+
+    startTimer(mode === "exam");
+    renderQuestion();
+  }
+
+  function computeLiveStats() {
+    let ok = 0;
+    let ko = 0;
+    let answered = 0;
+    sessionQuestions.forEach(q => {
+      if (Object.prototype.hasOwnProperty.call(sessionAnswers, q.id)) {
+        answered++;
+        if (sessionAnswers[q.id] === q.ans) ok++;
+        else ko++;
+      }
+    });
+    return { ok, ko, answered, total: sessionQuestions.length };
+  }
+
+  function updateTopBar() {
+    const { ok, ko, answered, total } = computeLiveStats();
+    chipProgress.textContent = `Pregunta ${currentIndex + 1} / ${total}`;
+    chipOk.textContent = `Aciertos: ${ok}`;
+    chipKo.textContent = `Fallos: ${ko}`;
+    const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
+    progressFill.style.width = `${pct}%`;
+  }
+
+  function renderQuestion() {
+    const q = sessionQuestions[currentIndex];
+    const hasAnswered = Object.prototype.hasOwnProperty.call(sessionAnswers, q.id);
+    const chosen = hasAnswered ? sessionAnswers[q.id] : null;
+
+    qSectionTag.textContent = q.section;
+    qNumTag.textContent = `Pregunta ${currentIndex + 1} de ${sessionQuestions.length} (ID #${q.id})`;
+    qText.textContent = q.q;
+
+    optionsList.innerHTML = "";
+    q.opts.forEach((optText, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "opt-btn";
+      btn.innerHTML = `<span class="opt-letter">${LETTERS[idx]}</span><span>${escapeHtml(optText)}</span>`;
+
+      if (hasAnswered) {
+        btn.disabled = true;
+        if (idx === q.ans) {
+          btn.classList.add("correct");
+        } else if (idx === chosen && chosen !== q.ans) {
+          btn.classList.add("wrong");
+        }
+      } else {
+        btn.addEventListener("click", () => selectOption(idx));
+      }
+      optionsList.appendChild(btn);
+    });
+
+    if (hasAnswered) {
+      const isRight = chosen === q.ans;
+      feedbackBox.className = "feedback-box show " + (isRight ? "ok" : "ko");
+      feedbackTitle.textContent = isRight
+        ? `¡Correcto! (${LETTERS[q.ans]})`
+        : `Incorrecto. La respuesta correcta es la ${LETTERS[q.ans]}.`;
+      feedbackText.textContent = q.fb;
+    } else {
+      feedbackBox.className = "feedback-box";
+      feedbackTitle.textContent = "";
+      feedbackText.textContent = "";
+    }
+
+    btnPrev.disabled = (currentIndex === 0);
+    btnNext.textContent = (currentIndex === sessionQuestions.length - 1)
+      ? "Ver resultados →"
+      : "Siguiente →";
+
+    updateTopBar();
+  }
+
+  function selectOption(optIdx) {
+    const q = sessionQuestions[currentIndex];
+    if (Object.prototype.hasOwnProperty.call(sessionAnswers, q.id)) return;
+
+    sessionAnswers[q.id] = optIdx;
+    if (optIdx === q.ans) {
+      if (failedIds.has(q.id)) {
+        failedIds.delete(q.id);
+        saveFailedIds();
+      }
+    } else {
+      failedIds.add(q.id);
+      saveFailedIds();
+    }
+    renderQuestion();
+  }
+
+  function goPrev() {
+    if (finished || currentIndex <= 0) return;
+    currentIndex--;
+    renderQuestion();
+  }
+
+  function goNext() {
+    if (finished) return;
+    if (currentIndex < sessionQuestions.length - 1) {
+      currentIndex++;
+      renderQuestion();
+    } else {
+      showResults();
+    }
+  }
+
+  function showResults() {
+    finished = true;
+    stopTimer();
+    quizCard.style.display = "none";
+    emptyStateCard.style.display = "none";
+    resultsCard.classList.add("show");
+
+    const { ok, ko, answered, total } = computeLiveStats();
+    const blank = total - answered;
+    const grade = total > 0 ? (ok / total) * 10 : 0;
+
+    gradeVal.textContent = grade.toFixed(2);
+    gradeCircle.className = "grade-circle " + (grade >= 5 ? "pass" : "fail");
+    resultsHeading.textContent = grade >= 5 ? "¡Prueba superada!" : "Necesitas reforzar algunos apartados";
+    resultsSub.textContent = `${modeTitleEl.textContent} · ${ok} de ${total} aciertos (${total ? Math.round((ok/total)*100) : 0}%)`;
+    resultsTimeBadge.textContent = `⏱ Tiempo empleado: ${formatTime(elapsedSeconds)}`;
+
+    resOk.textContent = String(ok);
+    resKo.textContent = String(ko);
+    resBlank.textContent = String(blank);
+    resTotal.textContent = String(total);
+
+    // Graphical breakdown per section present in this session
+    sectionChart.innerHTML = "";
+    const presentSections = SECTIONS.filter(sec => sessionQuestions.some(q => q.section === sec));
+
+    presentSections.forEach(sec => {
+      const sqs = sessionQuestions.filter(q => q.section === sec);
+      let sOk = 0;
+      sqs.forEach(q => {
+        if (sessionAnswers[q.id] === q.ans) sOk++;
+      });
+      const pct = sqs.length > 0 ? Math.round((sOk / sqs.length) * 100) : 0;
+      const tier = pct >= 70 ? "high" : (pct >= 50 ? "mid" : "low");
+
+      const row = document.createElement("div");
+      row.className = "bar-row";
+      row.innerHTML = `
+        <div class="bar-header">
+          <span>${escapeHtml(sec)}</span>
+          <span>${pct}% (${sOk}/${sqs.length})</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill ${tier}" style="width: ${pct}%"></div>
+        </div>
+      `;
+      sectionChart.appendChild(row);
+    });
+
+    btnResFails.style.display = failedIds.size > 0 ? "inline-flex" : "none";
+    btnResFails.textContent = `Repasar Fallos (${failedIds.size})`;
+    updateTopBar();
+  }
+
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // Event listeners
+  btnModeFull.addEventListener("click", () => startMode("full"));
+  btnModeExam.addEventListener("click", () => startMode("exam"));
+  btnModeFails.addEventListener("click", () => {
+    if (failedIds.size > 0) startMode("fails");
+  });
+  btnPrev.addEventListener("click", goPrev);
+  btnNext.addEventListener("click", goNext);
+  btnFinish.addEventListener("click", showResults);
+
+  btnResFails.addEventListener("click", () => startMode("fails"));
+  btnResRetry.addEventListener("click", () => startMode(activeMode, activeSection));
+  btnResFull.addEventListener("click", () => startMode("full"));
+
+  // Keyboard shortcuts
+  document.addEventListener("keydown", (e) => {
+    if (finished || sessionQuestions.length === 0) return;
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+
+    const key = e.key.toLowerCase();
+    const map = { "a": 0, "b": 1, "c": 2, "d": 3, "1": 0, "2": 1, "3": 2, "4": 3 };
+    if (Object.prototype.hasOwnProperty.call(map, key)) {
+      e.preventDefault();
+      selectOption(map[key]);
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      goPrev();
+    } else if (e.key === "ArrowRight" || e.key === "Enter") {
+      e.preventDefault();
+      goNext();
+    }
+  });
+
+  // Init
+  buildSectionBadges();
+  updateFailsPill();
+  startMode("full");
+})();
+</script>
+</body>
+</html>
